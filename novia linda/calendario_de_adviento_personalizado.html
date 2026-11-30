@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#031914" />
+  <title>Nuestro Calendario de Adviento</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            forest: {
+              950: '#031914',
+              900: '#06261e',
+              800: '#0b382c',
+              700: '#125443',
+              600: '#187059',
+            },
+            royal: {
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+              900: '#3b0764',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #031914;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(147, 51, 234, 0.22) 0%, transparent 65%),
+        radial-gradient(circle at 88% 78%, rgba(16, 185, 129, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 12% 65%, rgba(168, 85, 247, 0.12) 0%, transparent 45%);
+      color: #f0fdf4;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .glass-surface {
+      background: linear-gradient(160deg, rgba(11, 56, 44, 0.62) 0%, rgba(4, 28, 22, 0.82) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-1deg); }
+      40% { transform: translateX(5px) rotate(1deg); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-shake {
+      animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 8px 24px -6px rgba(168, 85, 247, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      50% {
+        box-shadow: 0 10px 32px -4px rgba(192, 132, 252, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+    }
+    .card-available-glow {
+      animation: pulseGlow 3.2s infinite ease-in-out;
+    }
+
+    @keyframes sheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-animate-in {
+      animation: sheetIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .sparkle {
+        position: fixed;
+        top: -14px;
+        pointer-events: none;
+        z-index: 0;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        0% {
+          transform: translateY(-10vh) translateX(0) rotate(0deg);
+          opacity: 0;
+        }
+        15% { opacity: 0.65; }
+        85% { opacity: 0.4; }
+        100% {
+          transform: translateY(105vh) translateX(22px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes bulbTwinkle {
+        0%, 100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.92);
+        }
+      }
+      .xmas-bulb {
+        animation: bulbTwinkle 2.4s ease-in-out infinite;
+      }
+      .xmas-bulb:nth-child(even) {
+        animation-delay: 1.2s;
+      }
+      .xmas-bulb:nth-child(3n) {
+        animation-delay: 0.6s;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(192, 132, 252, 0.25);
+      border-radius: 9999px;
+    }
+
+    #scratch-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.45s ease;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-royal-600 selection:text-white relative pb-[env(safe-area-inset-bottom)]">
+  <div class="fixed top-0 left-0 right-0 z-20 pointer-events-none overflow-hidden" aria-hidden="true">
+    <svg class="w-full h-9 sm:h-11" viewBox="0 0 600 44" preserveAspectRatio="none">
+      <path d="M-10,6 Q65,24 140,8 T290,8 T440,8 T610,8" fill="none" stroke="rgba(167, 243, 208, 0.25)" stroke-width="1.5" />
+      <g class="xmas-bulb">
+        <rect x="42" y="13" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="44" cy="22" rx="4.2" ry="6.5" fill="#fde68a" style="filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="112" y="9" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="114" cy="18" rx="4.2" ry="6.5" fill="#c084fc" style="filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="184" y="12" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="186" cy="21" rx="4.2" ry="6.5" fill="#6ee7b7" style="filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="256" y="10" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="258" cy="19" rx="4.2" ry="6.5" fill="#fda4af" style="filter: drop-shadow(0 0 6px rgba(253, 164, 175, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="328" y="11" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="330" cy="20" rx="4.2" ry="6.5" fill="#fde68a" style="filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="402" y="10" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="404" cy="19" rx="4.2" ry="6.5" fill="#c084fc" style="filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="476" y="12" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="478" cy="21" rx="4.2" ry="6.5" fill="#6ee7b7" style="filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.9));" />
+      </g>
+      <g class="xmas-bulb">
+        <rect x="548" y="10" width="4" height="4" rx="1" fill="#064e3b" />
+        <ellipse cx="550" cy="19" rx="4.2" ry="6.5" fill="#fde68a" style="filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.9));" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="sparkles-container" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-10">
+    <header class="text-center max-w-xl mx-auto mb-7 sm:mb-11">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] backdrop-blur-md border border-white/10 text-royal-300 text-[11px] sm:text-xs font-medium tracking-wide mb-3.5 shadow-sm">
+        <span>🎄 24 días de diciembre contigo ✨</span>
+      </div>
+
+      <h1 class="font-serif text-[2.35rem] leading-[1.08] sm:text-5xl md:text-6xl font-bold tracking-tight text-emerald-50 mb-2.5">
+        Nuestro Calendario de <span class="text-transparent bg-clip-text bg-gradient-to-r from-royal-300 via-amber-200 to-emerald-300">Adviento</span>
+      </h1>
+
+      <p class="text-emerald-200/75 text-[13px] sm:text-base leading-relaxed max-w-sm sm:max-w-md mx-auto">
+        Cada día de diciembre esconde una sorpresa pensada solo para ti. Abre una casilla cada día.
+      </p>
+
+      <div id="countdown-wrapper" class="relative mt-5 sm:mt-7 p-4 sm:p-5 rounded-3xl glass-surface border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-4 overflow-hidden">
+        <span class="absolute top-2.5 right-3.5 text-sm opacity-75 select-none pointer-events-none" aria-hidden="true">❄️</span>
+        <span class="absolute top-2.5 left-3.5 text-sm opacity-75 select-none pointer-events-none" aria-hidden="true">🎄</span>
+        <div>
+          <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-royal-300/90 mb-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-royal-400 animate-ping"></span>
+            <span id="countdown-label">Calculando próxima sorpresa...</span>
+          </div>
+
+          <div id="countdown-boxes" class="grid grid-flow-col auto-cols-fr gap-2 sm:gap-3">
+            <div id="cd-days-box" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
+              <span id="cd-days" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
+              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Días</span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
+              <span id="cd-hours" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
+              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Horas</span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
+              <span id="cd-minutes" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
+              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Min</span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-royal-950/50 border border-royal-400/25">
+              <span id="cd-seconds" class="font-mono text-lg sm:text-2xl font-bold text-royal-300 tabular-nums leading-none">00</span>
+              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-royal-300/80 font-medium mt-1">Seg</span>
+            </div>
+          </div>
+
+          <div id="countdown-finished" class="hidden py-1.5 text-center">
+            <p class="text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-royal-300 via-purple-200 to-emerald-300">
+              🎄 ¡Todas las recompensas desbloqueadas! Feliz Navidad 💜
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-white/[0.07]">
+          <div class="flex justify-between items-center text-[11px] sm:text-xs text-emerald-200/75 mb-1.5 font-medium">
+            <span>Progreso navideño</span>
+            <span id="progress-text" class="text-royal-300 font-semibold">0 / 24 abiertos</span>
+          </div>
+          <div class="w-full h-2 bg-forest-950/90 rounded-full overflow-hidden p-[2px] border border-white/[0.06]">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-royal-500 to-royal-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="calendar-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4">
+      </div>
+    </main>
+
+    <footer class="mt-10 sm:mt-14 pt-6 border-t border-white/[0.08] flex items-center justify-center text-xs text-emerald-300/65">
+      <p class="flex items-center gap-1.5">
+        <span>🎄</span>
+        <span>Hecho con todo mi cariño para ti</span>
+        <span>💚💜</span>
+      </p>
+    </footer>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 flex justify-center">
+    <div class="bg-forest-950/95 backdrop-blur-xl border border-royal-400/40 text-emerald-50 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium max-w-md">
+      <span class="flex items-center justify-center w-7 h-7 rounded-full bg-royal-500/20 text-royal-300 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </span>
+      <span id="toast-message">Aún no puedes abrir este día</span>
+    </div>
+  </div>
+
+  <div id="day-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md transition-opacity duration-300" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-animate-in relative w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto bg-gradient-to-b from-forest-800/95 to-forest-950/98 backdrop-blur-2xl border-t sm:border border-royal-400/35 rounded-t-[2rem] sm:rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.6)] p-5 pb-8 sm:p-7 text-emerald-50">
+
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden" aria-hidden="true"></div>
+
+      <button id="close-modal-btn" type="button" aria-label="Cerrar ventana" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/[0.07] hover:bg-royal-600 active:scale-95 text-emerald-100 hover:text-white flex items-center justify-center transition border border-white/10">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="mb-5 pr-11">
+        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+          <span id="modal-day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-royal-500/20 text-royal-300 border border-royal-400/30">
+            Día 1 de Diciembre
+          </span>
+          <span id="modal-type-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] text-emerald-200 border border-white/10">
+            Recuerdo
+          </span>
+        </div>
+        <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+          Título del día
+        </h2>
+      </div>
+
+      <div id="modal-body" class="space-y-4">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANIO_CALENDARIO = new Date().getFullYear();
+
+    const FOTO_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b382c"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <circle cx="400" cy="210" r="48" fill="rgba(192,132,252,0.2)" stroke="#c084fc" stroke-width="3"/>
+        <path d="M385 205 c0-12 15-18 15-5 c0-13 15-7 15 5 c0 14-15 24-15 24 s-15-10-15-24z" fill="#c084fc"/>
+        <text x="400" y="295" font-family="sans-serif" font-size="22" font-weight="bold" fill="#f0fdf4" text-anchor="middle">Aquí va vuestra foto especial</text>
+        <text x="400" y="328" font-family="sans-serif" font-size="15" fill="#c084fc" text-anchor="middle">Cambia la ruta en el código (ej: img/dia15.jpeg)</text>
+      </svg>
+    `);
+
+    const CARATULA_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#125443"/>
+            <stop offset="100%" stop-color="#6b21a8"/>
+          </linearGradient>
+        </defs>
+        <rect width="300" height="300" rx="28" fill="url(#cg)"/>
+        <circle cx="150" cy="150" r="88" fill="rgba(3,25,20,0.65)" stroke="#c084fc" stroke-width="4"/>
+        <circle cx="150" cy="150" r="24" fill="#c084fc"/>
+        <circle cx="150" cy="150" r="8" fill="#031914"/>
+      </svg>
+    `);
+
+    const DIAS_ADVIENTO = [
+      {
+        dia: 1,
+        tipo: "foto",
+        etiqueta: "Recuerdo",
+        titulo: "El comienzo de nuestra cuenta atrás",
+        imagen: "img/dia1.jpeg",
+        fechaRecuerdo: "31 de Julio • Nuestra primera cita",
+        texto: "Quería empezar diciembre recordando este momento. Ese día supe que cualquier plan contigo se convierte en mi parte favorita de la semana. Gracias por hacerme tan feliz Carla <3."
+      },
+      {
+        dia: 2,
+        tipo: "cancion",
+        etiqueta: "Canción del día",
+        titulo: "Esta canción siempre me lleva a ti",
+        caratula: "img/caratula1.jfif",
+        previewAudio: "audio/cancion1.mp3",
+        cancion: "Bad Things",
+        artista: "Cailin Russo",
+        enlace: "https://open.spotify.com/intl-es/track/2QMV9Kj5BFo8kjggLVHf86?si=ffe2141c36d74283",
+        texto: "Cada vez que suena esta cancion, recuerdo lo bonito que fue verme Heated Rivalry contigo por primera vez. Esta cancion siempre me hace recurdar lo enamorado que estoy de ti y que da iguan cuantas veces veamos una serie o peli, jamas la vere entera, ya que estare muy ocupado viendote a ti. Disfruta de tu dia mi chica y feliz masume <3"
+      },
+      {
+        dia: 3,
+        tipo: "vale",
+        etiqueta: "Vale Regalo",
+        titulo: "Quitame los puntos negros y granos que quieras hoy",
+        codigoVale: "ADV-03-TORTURA",
+        descripcionVale: "Válido para quitarme todos los granos que quieras, de la parte del cuerpo que sea, no podre decirte que no en ningun momento, pero solo lo puedes usar un dia eh, que te conozco",
+        condiciones: "Canjeable en cualquier momento del dia"
+      },
+      {
+        dia: 4,
+        tipo: "carta",
+        etiqueta: "Nota para ti",
+        titulo: "Lo que más admiro de ti 💚",
+        texto: "Llevamos mucho tiempo juntos y ya conozco muchas de tus inseguridades. Pero mientras que sigamos juntos te voy a recordar cada dia que pase tus cositas buenas, como tu sentido comun, tus ojitos preciosos que se ponen brillantes cada vez que me miras, tu mentalidad ordenada y resolutiva, lo rico que me cocinas siempre, lo linda que es tu cara y tu cuerpo perfectamente esculpido y la nueva gran adicion, tu sonrisa con tus dientes perfectos.\n\nNo cambiaría por nada todo lo que estamos construyendo juntos. Pasa un dia precioso mi chica guapa y preciosa"
+      },
+      {
+        dia: 5,
+        tipo: "rasca",
+        etiqueta: "Rasca y Gana",
+        titulo: "¡Rasca la tarjeta morada!",
+        instruccion: "Pasa el dedo por encima del recuadro para descubrir tu premio:",
+        premioTitulo: "Noche de Cine + Comida a Domicilio",
+        premioDetalle: "Tú eliges la película (sin derecho a veto por mi parte) y yo pido lo que tu quieras."
+      },
+      {
+        dia: 6,
+        tipo: "foto",
+        etiqueta: "Foto Perfecta",
+        titulo: "Mi foto favorita tuya",
+        imagen: "img/dia6.jpeg",
+        fechaRecuerdo: "Verano • Valencia",
+        texto: "La primera vez que me dijistes que te hice una buena foto es casualmente y obviamente mi foto favorita. No me creo que este bombon este saliendo con un informatico mediocre como yo xd.. Ten un dia genial mi chica ;3."
+      },
+      {
+        dia: 7,
+        tipo: "ruleta",
+        etiqueta: "Ruleta de Citas",
+        titulo: "¿Qué hacemos este fin de semana?",
+        opciones: [
+          "🎨 Pintar dibujitos",
+          "🎳 Tarde de bolos",
+          "🍰 Merienda en el 100 Montaditos",
+        ]
+      },
+      {
+        dia: 8,
+        tipo: "quiz",
+        etiqueta: "Mini-Test",
+        titulo: "¿Cuánto sabes nuestra relación?",
+        preguntas: [
+          {
+            pregunta: "¿Cuál es el restaurante que mas ilusion me hace/ha hecho de ir juntos?",
+            opciones: ["Running Sushi", "Katsu", "Brasayleña", "Taco Bell"],
+            correcta: 2
+          },
+          {
+            pregunta: "¿Cual ha sido la peli que mas me ha gustado que hemos visto juntos?",
+            opciones: ["Clayface", "Obsession", "Backrooms", "La Bola Negra"],
+            correcta: 1
+          },
+          {
+            pregunta: "¿Quien es el fan numero 1 de nuestra relacion?",
+            opciones: ["Pipi", "Mi padre", "Pablo", "Mario Sánchez"],
+            correcta: 2
+          },
+          {
+            pregunta: "¿Como se llama el Dran CX?",
+            opciones: ["Dran Brave", "Dran Strike", "Dran Buster", " Kim Nam-joon"],
+            correcta: 0
+          },
+          {
+            pregunta: "¿Cual fue nuestra primera broma interna?",
+            opciones: ["Posilito", "¿Que pensarán de nosotros en japón?", "jinete"],
+            correcta: 1
+          }
+        ],
+        mensajePleno: "¡PLENO ABSOLUTO! Has demostrado que me conoces mejor que nadie. Como recompensa, hoy te debo un abrazo gigante y un caprichito en el chino (salgo yo ntp).",
+        mensajeOtro: "¡Muy bien jugado! Aunque se te ha escapado alguna, sigues siendo mi persona favorita del mundo. Hoy te debo un abrazo gigante igualmente 💚💜"
+      },
+      {
+        dia: 9,
+        tipo: "audio",
+        etiqueta: "Nota de Voz",
+        titulo: "El mejor audio que me has mandado jamas",
+        audioSrc: "audio/dia9.ogg",
+        transcripcion: "Este es mi audio favorito, puede que sea una tonteria, pero me lo pongo de vez en cuando cuando estoy triste para sacarme una sonrisa. Ten un buen dia corazon de melón."
+      },
+      {
+        dia: 10,
+        tipo: "lista",
+        etiqueta: "10 Razones",
+        titulo: "10 cosas que me encantan de ti",
+        items: [
+          "Cómo te brillan los ojos cuando me miras.",
+          "Tu risa contagiosa cuando algo nos hace mucha gracia.",
+          "Los abrazos largos mientras que me dices cosas bonitas.",
+          "Tu forma de cuidarme.",
+          "Las muchisimas ganas que tienes de hacerme feliz.",
+          "Tu sentido del humor cuando se te cruzan los cables.",
+          "Lo bien que me chupas la polla boooofff que rico me chupas la polla.",
+          "Tu obsesión y admiración por las cosas que te gustan.",
+          "La paz que siento cuando dormimos juntos.",
+          "Que seas exactamente tú, sin filtros y sin cambiar por nadie mas."
+        ]
+      },
+      {
+        dia: 11,
+        tipo: "vale",
+        etiqueta: "Vale Regalo",
+        titulo: "Sesión de Masaje con cremita",
+        codigoVale: "ADV-11-RELAX",
+        descripcionVale: "Válido por 30 minutos de masaje de cuerpo entero con bts de fondo y con final feliz si lo deseas.",
+        condiciones: "Sin fecha de caducidad. Válido incluso fuera de diciembre."
+      },
+      {
+        dia: 12,
+        tipo: "cancion",
+        etiqueta: "Canción del día",
+        titulo: "La primera cancion con la que te conocí",
+        caratula: "img/caratula2.png",
+        previewAudio: "audio/cancion2.mp3",
+        cancion: "ALTAGAMA",
+        artista: "rusowsky",
+        enlace: "https://open.spotify.com/intl-es/track/2OGXuOaxAEjSen6gz3w2lB?si=690ee1f1008249dd",
+        texto: "Para bnada mi estilo de cancion, lo cual me parece poetico, ya que al principio pensabas que por nuetros estilos tan diferentes jamas podriamos haber acabado juntos, pero aqui estamos mi chica, en el mejor punto de nuestra relación, y de aqui para arriba. Ten un muy buen dia princesa mia."
+      },
+      {
+        dia: 13,
+        tipo: "foto",
+        etiqueta: "Recuerdo",
+        titulo: "Nuestras tardes de beyblade",
+        imagen: "img/dia13.jpeg",
+        ocultarPin: true,
+        fechaRecuerdo: "Two beys in love, as their bladers",
+        texto: "Ese fue el texto de nuestro primer post conjunto en Instagram, hecho de menos esas tardes de beyblade y patatas de lima que nos pegabamos. Ten un dia precioso mi chica, y recuerda que te quiero mucho."
+      },
+      {
+        dia: 14,
+        tipo: "candado",
+        etiqueta: "Mensaje Secreto",
+        titulo: "¿En que parte de japón esta Hong Kong?",
+        pista: "Pista: Puede ser que no este en japon xD)",
+        respuestaSecreta: "Hong Kong es china",
+        mensajeDesbloqueado: "Eso eeesss, ay, siempre me preguntare que pensaran de nosotros en Japon..xd. Pasa un buen dia melona."
+      },
+      {
+        dia: 15,
+        tipo: "foto",
+        etiqueta: "Vídeo",
+        titulo: "Día serio.",
+        texto: "Se que puede seer muy duro, pero este video contiene el significado de toda tu vida.",
+        enlaceTexto: "Ver vídeo",
+        enlaceUrl: "https://www.tiktok.com/@tsm_codrin1/video/7693745564281736470"
+      },
+      {
+        dia: 16,
+        tipo: "rasca",
+        etiqueta: "Rasca y Gana",
+        titulo: "Segundo rasca de diciembre",
+        instruccion: "Rasca el recuadro morado para ver qué te ha tocado hoy:",
+        premioTitulo: "¡¡PACK DUAL OROCHI CLUSTER!!",
+        premioDetalle: "El orochi cluster que veamos, sera totalmente gratis para ti, ya sea en tienda o online :D"
+      },
+      {
+        dia: 17,
+        tipo: "vale",
+        etiqueta: "Comodín SPICY",
+        titulo: "Comodín: 'Yes bby'",
+        codigoVale: "ADV-17-BBY",
+        descripcionVale: "Si usas este cupon, en el proximo polvo que hechemos, yo no te podre decir que no a nada, posiciones, juegos, roles... Siempre acordandonos de nuestra palabra, pero yo estare de acuerdo con todo",
+        condiciones: "Un único uso. dont stop y stop no son lo mismo ;)."
+      },
+      {
+        dia: 18,
+        tipo: "quiz",
+        etiqueta: "Reto de Pareja",
+        titulo: "¿Crees que conoces bien a Mario?",
+        preguntas: [
+          {
+            pregunta: "¿Cual es mi videojuego favorito?",
+            opciones: ["Tekken 8", "Luigui´s Mansion", "Metal Gear Rising", "Tekken 7", "Super Smash Bros Ultimate"],
+            correcta: 1
+          },
+          {
+            pregunta: "¿Cual es mi Bey favorito?",
+            opciones: ["Wizard Rod", "Shark Sclae", "Clock Mirage (Competitivamente)", "Meteor Dragoon"],
+            correcta: 3
+          },
+          {
+            pregunta: "¿Que parte del cuerpo es mi favorita para que me rasques?",
+            opciones: ["La cabeza", "La espalda", "La nuca", "Los huevecillos"],
+            correcta: 2
+          },
+          {
+            pregunta: "¿Cual es mi trauma de por vida que solo sabes tu?",
+            opciones: ["Miedo a las alturas", "Miedo a el abandono", "Cuando celebre mi cumpleaños en un parque de tirolinas y cuando estaba en la parte mas elevada me hice pis encima y le cayo todo a una trabajadora"],
+            correcta: 2
+          }
+        ],
+        mensajePleno: "¡APROBADO CON MATRÍCULA DE HONOR! Has acertado todas, me conoces al 100%. Tienes derecho a pedir un deseo hoy.",
+        mensajeOtro: "¡Nada mal! Casi haces pleno, pero te has ganado igualmente un abrazo enorme y un beso gigante hoy 😉💜"
+      },
+      {
+        dia: 19,
+        tipo: "foto",
+        etiqueta: "Momentos",
+        titulo: "De camino a ls project de carnaval",
+        imagen: "img/dia19.jfif",
+        fechaRecuerdo: "15 de Febrero • Carnaval Project 2026",
+        texto: "Mi disfraz favorito de los pocos que hemos podido hacer, y encima, fuimos a un sitio al que a ti te encanta ir y a mi me encanta acompañarte. Por muchas mas projects juntos y disfrazados tambien <3"
+      },
+      {
+        dia: 20,
+        tipo: "lista",
+        etiqueta: "Deseos 2027",
+        titulo: "5 cosas que quiero cumplir contigo este año",
+        items: [
+          "Sacarme el carnet de conducir y llevarte a muchos sitios.",
+          "Ganar dinero para llevarte a sitios mucho mejores y de forma mas recurrente",
+          "Poder ayudarte mas y saber donde tiene que ir y hacer todo sin que me lo digas",
+          "Sacarnos muchas más fotos impresas para tenerlas en casa.",
+          "Aprender a cocinar platos mas elaborados."
+        ]
+      },
+      {
+        dia: 21,
+        tipo: "rasca",
+        etiqueta: "Rasca Sorpresa",
+        titulo: "Rasca para descubrir tu sorpresa de hoy",
+        instruccion: "Pasa el dedo por encima del recuadro morado:",
+        premioTitulo: "Que verguenza",
+        premioDetalle: "te doy acceso a este video unicamente para que te rias, ya te contare en contexto",
+        enlaceTexto: "Pulsa aquí",
+        enlaceUrl: "https://www.youtube.com/watch?v=rDMR9vZMrCQ&list=LL&index=1401"
+      },
+      {
+        dia: 22,
+        tipo: "vale",
+        etiqueta: "Vale Regalo",
+        titulo: "MARIO, TE QUIERO AQUÍ",
+        codigoVale: "ADV-22-VOYPAYÁ",
+        descripcionVale: "Vale para que cuando tu novio quiera ir a hacer una cosa como jugar videojuegos o quedar con otros amigos, cancele cualquier tipo de plan para estar contigo por mensaje o de forma presencial",
+        condiciones: "Un solo uso y se buena :,)"
+      },
+      {
+        dia: 23,
+        tipo: "carta",
+        etiqueta: "Víspera",
+        titulo: "Mañana es Nochebuena...",
+        imagen: "img/dia23.jpeg",
+        texto: "Hemos llegado casi al final de este calendario, espero que te haya gustado y que te haya hecho reir algun que otro dia.\n\nPrepárate porque mañana se desbloquea la última casilla y tiene una pista muy especial para ti. Ten un muy buen dia miamoorrr"
+      },
+      {
+        dia: 24,
+        tipo: "candado",
+        etiqueta: "¡¡Gran Final!!",
+        titulo: "¡Feliz Nochebuena melonaaa!",
+        pista: "Pista: masume xx/xx/xx",
+        respuestaSecreta: "02/08/25",
+        mensajeDesbloqueado: "¡SORPRESA FINAL DESBLOQUEADA! La proxima vez que te vea, tengo preparado un regalo que te va a servir muchisimo y me hace mucha ilusion darte. Pasa un dia genial con tu familia y bueno, no se si estare ahi o no, pero se que de cualquier otra forma, te lo pasaras genial. Eres lo mejor que me ha pasado en mi vida. Te adoro con locura"
+      }
+    ];
+
+    const STORAGE_KEY_OPENED = 'adviento_pareja_abiertos_v1';
+    const STORAGE_KEY_REDEEMED = 'adviento_pareja_canjeados_v1';
+
+    let openedDays = JSON.parse(localStorage.getItem(STORAGE_KEY_OPENED) || '[]');
+    let redeemedVouchers = JSON.parse(localStorage.getItem(STORAGE_KEY_REDEEMED) || '[]');
+
+    const gridEl = document.getElementById('calendar-grid');
+    const progressBarEl = document.getElementById('progress-bar');
+    const progressTextEl = document.getElementById('progress-text');
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-message');
+
+    const countdownLabelEl = document.getElementById('countdown-label');
+    const countdownBoxesEl = document.getElementById('countdown-boxes');
+    const countdownFinishedEl = document.getElementById('countdown-finished');
+    const cdDaysBoxEl = document.getElementById('cd-days-box');
+    const cdDaysEl = document.getElementById('cd-days');
+    const cdHoursEl = document.getElementById('cd-hours');
+    const cdMinutesEl = document.getElementById('cd-minutes');
+    const cdSecondsEl = document.getElementById('cd-seconds');
+
+    const modalEl = document.getElementById('day-modal');
+    const modalCardEl = document.getElementById('modal-card');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modalDayBadge = document.getElementById('modal-day-badge');
+    const modalTypeBadge = document.getElementById('modal-type-badge');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+
+    let toastTimeout = null;
+    let lastRenderedDay = new Date().getDate();
+    let activePreviewCleanup = null;
+
+    function stopActivePreview() {
+      if (typeof activePreviewCleanup === 'function') {
+        activePreviewCleanup();
+        activePreviewCleanup = null;
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const dec1 = new Date(ANIO_CALENDARIO, 11, 1, 0, 0, 0, 0);
+      const dec24 = new Date(ANIO_CALENDARIO, 11, 24, 0, 0, 0, 0);
+
+      if (now.getDate() !== lastRenderedDay) {
+        lastRenderedDay = now.getDate();
+        renderCalendar();
+      }
+
+      if (now >= dec24) {
+        countdownLabelEl.textContent = '✨ Calendario completado';
+        countdownBoxesEl.classList.add('hidden');
+        countdownFinishedEl.classList.remove('hidden');
+        return;
+      }
+
+      let targetDate;
+      if (now < dec1) {
+        targetDate = dec1;
+        countdownLabelEl.textContent = 'Falta para abrir el Día 1:';
+      } else {
+        const nextDay = now.getDate() + 1;
+        targetDate = new Date(ANIO_CALENDARIO, 11, nextDay, 0, 0, 0, 0);
+        countdownLabelEl.textContent = `Siguiente sorpresa (Día ${nextDay}) en:`;
+      }
+
+      const diffMs = Math.max(0, targetDate - now);
+      const totalSeconds = Math.floor(diffMs / 1000);
+
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (days > 0) {
+        cdDaysBoxEl.classList.remove('hidden');
+        cdDaysEl.textContent = String(days).padStart(2, '0');
+      } else {
+        cdDaysBoxEl.classList.add('hidden');
+      }
+
+      cdHoursEl.textContent = String(hours).padStart(2, '0');
+      cdMinutesEl.textContent = String(minutes).padStart(2, '0');
+      cdSecondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    function isDayUnlocked(dayNumber) {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const currentDay = now.getDate();
+
+      if (currentYear > ANIO_CALENDARIO) return true;
+      if (currentYear === ANIO_CALENDARIO && currentMonth === 11 && currentDay >= dayNumber) {
+        return true;
+      }
+      return false;
+    }
+
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-4');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-4');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function updateProgress() {
+      const count = openedDays.length;
+      const pct = Math.round((count / 24) * 100);
+      progressBarEl.style.width = `${pct}%`;
+      progressTextEl.textContent = `${count} / 24 abiertos`;
+    }
+
+    function getTypeIcon(tipo) {
+      const icons = {
+        foto: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+        cancion: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>`,
+        vale: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>`,
+        carta: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`,
+        lista: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+        audio: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`,
+        rasca: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
+        ruleta: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        quiz: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        candado: `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`
+      };
+      return icons[tipo] || icons.carta;
+    }
+
+    function renderCalendar() {
+      gridEl.innerHTML = '';
+
+      DIAS_ADVIENTO.forEach((item) => {
+        const unlocked = isDayUnlocked(item.dia);
+        const isOpened = openedDays.includes(item.dia);
+        const isSpecialDay = item.dia === 24 || item.dia === 14;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-label', `Día ${item.dia}: ${item.etiqueta}`);
+
+        let stateClasses = '';
+        if (!unlocked) {
+          stateClasses = 'bg-white/[0.03] backdrop-blur-sm border-white/[0.07] text-emerald-400/50 cursor-not-allowed';
+        } else if (isOpened) {
+          stateClasses = 'glass-surface border-royal-400/35 text-emerald-50 hover:-translate-y-0.5 active:scale-[0.97] shadow-md';
+        } else {
+          stateClasses = 'bg-gradient-to-br from-forest-700/95 via-forest-800/95 to-royal-900/75 border-royal-400/90 text-white hover:-translate-y-1 active:scale-[0.96] card-available-glow cursor-pointer';
+        }
+
+        card.className = `group relative aspect-[1/1.06] sm:aspect-square rounded-2xl sm:rounded-3xl border p-2.5 sm:p-4 flex flex-col justify-between text-left transition-all duration-200 select-none overflow-hidden ${stateClasses}`;
+
+        const specialRibbon = isSpecialDay
+          ? `<div class="absolute -right-5 -top-5 w-14 h-14 bg-royal-500/25 rounded-full blur-md pointer-events-none"></div>`
+          : '';
+
+        if (!unlocked) {
+          card.innerHTML = `
+            ${specialRibbon}
+            <div class="flex items-center justify-between w-full">
+              <span class="font-serif text-xl sm:text-3xl font-bold text-emerald-200/45 leading-none">${item.dia}</span>
+              <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/25 border border-white/[0.06] flex items-center justify-center text-royal-300/50">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+            </div>
+            <div class="mt-auto space-y-0.5 sm:space-y-1">
+              <span class="block truncate text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-200/45 font-medium">
+                ${item.etiqueta}
+              </span>
+              <p class="text-[10px] sm:text-[11px] text-emerald-400/40 font-medium">${item.dia} Dic</p>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            card.classList.remove('animate-shake');
+            void card.offsetWidth;
+            card.classList.add('animate-shake');
+            showToast(`Disponible el ${item.dia} de diciembre ✨`);
+          });
+        } else if (isOpened) {
+          card.innerHTML = `
+            ${specialRibbon}
+            <div class="flex items-center justify-between w-full">
+              <span class="font-serif text-xl sm:text-3xl font-bold text-royal-300 leading-none">${item.dia}</span>
+              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-royal-500/20 border border-royal-400/40 flex items-center justify-center text-royal-300" title="Abierto">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </div>
+            <div class="mt-auto space-y-0.5 sm:space-y-1">
+              <span class="block truncate text-[9px] sm:text-[10px] uppercase tracking-wider text-royal-300/90 font-semibold">
+                ${item.etiqueta}
+              </span>
+              <p class="text-[10px] sm:text-[11px] text-emerald-200/60 font-medium">Abierto</p>
+            </div>
+          `;
+          card.addEventListener('click', () => openDayModal(item));
+        } else {
+          card.innerHTML = `
+            ${specialRibbon}
+            <div class="flex items-center justify-between w-full">
+              <span class="font-serif text-2xl sm:text-4xl font-bold text-white leading-none group-hover:scale-105 transition-transform">${item.dia}</span>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-royal-500 text-white flex items-center justify-center shadow-md shadow-royal-950/60">
+                ${getTypeIcon(item.tipo)}
+              </span>
+            </div>
+            <div class="mt-auto space-y-1 sm:space-y-1.5">
+              <span class="block truncate text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-100/80 font-medium">
+                ${item.etiqueta}
+              </span>
+              <span class="inline-flex items-center justify-center w-full sm:w-auto text-[10px] sm:text-[11px] font-semibold text-white bg-royal-600/80 border border-royal-300/40 px-2 py-0.5 rounded-full">
+                ✨ Abrir
+              </span>
+            </div>
+          `;
+          card.addEventListener('click', () => openDayModal(item));
+        }
+
+        gridEl.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function openDayModal(item) {
+      stopActivePreview();
+
+      if (!openedDays.includes(item.dia)) {
+        openedDays.push(item.dia);
+        localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedDays));
+        renderCalendar();
+      }
+
+      modalDayBadge.textContent = `Día ${item.dia} de Diciembre`;
+      modalTypeBadge.textContent = item.etiqueta;
+      modalTitle.textContent = item.titulo;
+      modalBody.innerHTML = '';
+      modalCardEl.scrollTop = 0;
+
+      switch (item.tipo) {
+        case 'foto':
+          renderPhotoContent(item);
+          break;
+        case 'cancion':
+          renderSongContent(item);
+          break;
+        case 'vale':
+          renderVoucherContent(item);
+          break;
+        case 'carta':
+          renderLetterContent(item);
+          break;
+        case 'lista':
+          renderListContent(item);
+          break;
+        case 'audio':
+          renderAudioContent(item);
+          break;
+        case 'rasca':
+          renderScratchContent(item);
+          break;
+        case 'ruleta':
+          renderRouletteContent(item);
+          break;
+        case 'quiz':
+          renderQuizContent(item);
+          break;
+        case 'candado':
+          renderLockContent(item);
+          break;
+        default:
+          renderLetterContent(item);
+      }
+
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      stopActivePreview();
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderPhotoContent(item) {
+      const prefixIcon = item.ocultarPin ? '' : '📍 ';
+      const imageBlock = item.imagen
+        ? `
+          <div class="rounded-2xl overflow-hidden border border-white/10 bg-black/35 flex items-center justify-center p-1.5">
+            <img
+              src="${item.imagen}"
+              alt="${item.titulo}"
+              onerror="this.onerror=null; this.src='${FOTO_PLACEHOLDER}';"
+              class="w-full max-h-[46dvh] sm:max-h-80 object-contain mx-auto rounded-xl"
+            />
+          </div>
+        `
+        : '';
+
+      const linkBlock = item.enlaceUrl
+        ? `
+          <a href="${item.enlaceUrl}" target="_blank" rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition">
+            <span>${item.enlaceTexto || 'Ver vídeo'}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        `
+        : '';
+
+      modalBody.innerHTML = `
+        ${imageBlock}
+        ${item.fechaRecuerdo ? `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-royal-500/15 border border-royal-400/25 text-xs text-royal-300 font-medium">
+            <span>${prefixIcon}${item.fechaRecuerdo}</span>
+          </div>
+        ` : ''}
+        ${item.texto ? `
+          <p class="text-emerald-100/90 text-[15px] sm:text-base leading-relaxed bg-white/[0.04] p-4 rounded-2xl border border-white/[0.08]">
+            ${item.texto}
+          </p>
+        ` : ''}
+        ${linkBlock}
+      `;
+    }
+
+    function renderSongContent(item) {
+      const photoBlock = item.imagen
+        ? `
+          <div class="rounded-2xl overflow-hidden border border-white/10 bg-black/35 flex items-center justify-center p-1.5">
+            <img
+              src="${item.imagen}"
+              alt="${item.cancion}"
+              onerror="this.parentElement.style.display='none';"
+              class="w-full max-h-64 object-contain mx-auto rounded-xl"
+            />
+          </div>
+        `
+        : '';
+
+      const coverSrc = item.caratula || CARATULA_PLACEHOLDER;
+      const audioSource = item.audioSrc || item.previewAudio || '';
+
+      modalBody.innerHTML = `
+        ${photoBlock}
+        <div class="p-4 rounded-2xl bg-white/[0.04] border border-royal-400/25 space-y-3.5">
+          <div class="flex items-center gap-3.5">
+            <img
+              src="${coverSrc}"
+              alt="Carátula de ${item.cancion}"
+              onerror="this.onerror=null; this.src='${CARATULA_PLACEHOLDER}';"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-royal-400/40 shadow-lg shrink-0 bg-forest-900"
+            />
+            <div class="min-w-0 flex-1">
+              <span class="inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal-500/20 text-royal-300 border border-royal-400/30 mb-1">
+                Single dedicado
+              </span>
+              <h3 class="font-bold text-white text-base sm:text-lg truncate">${item.cancion}</h3>
+              <p class="text-emerald-200/75 text-xs sm:text-sm truncate">${item.artista}</p>
+            </div>
+          </div>
+
+          ${audioSource ? `
+            <div class="p-3 rounded-xl bg-black/30 border border-white/[0.07] space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <button id="song-preview-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-500 active:scale-95 text-white text-xs font-semibold transition cursor-pointer shadow">
+                  <span id="song-preview-icon">▶</span>
+                  <span id="song-preview-label">Reproducir</span>
+                </button>
+                <span id="song-preview-timer" class="font-mono text-xs text-royal-300 tabular-nums">00:00 / --:--</span>
+              </div>
+              <div id="song-progress-container" class="w-full h-2.5 bg-forest-950 rounded-full overflow-hidden cursor-pointer" title="Pulsa para adelantar o retroceder">
+                <div id="song-preview-bar" class="h-full bg-gradient-to-r from-emerald-400 to-royal-400 transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <p class="text-emerald-100/90 text-[15px] sm:text-base leading-relaxed">
+          ${item.texto}
+        </p>
+
+        <a href="${item.enlace}" target="_blank" rel="noopener noreferrer"
+           class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition">
+          <span>Abrir en Spotify</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      `;
+
+      if (!audioSource) return;
+
+      const previewBtn = document.getElementById('song-preview-btn');
+      const previewIcon = document.getElementById('song-preview-icon');
+      const previewLabel = document.getElementById('song-preview-label');
+      const previewTimer = document.getElementById('song-preview-timer');
+      const previewBar = document.getElementById('song-preview-bar');
+      const progressContainer = document.getElementById('song-progress-container');
+
+      const audioEl = new Audio(audioSource);
+      audioEl.preload = 'metadata';
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '--:--';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateTimerDisplay() {
+        const current = formatTime(audioEl.currentTime);
+        const total = formatTime(audioEl.duration);
+        if (previewTimer) previewTimer.textContent = `${current} / ${total}`;
+        if (previewBar && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          previewBar.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+        }
+      }
+
+      audioEl.addEventListener('loadedmetadata', updateTimerDisplay);
+      audioEl.addEventListener('timeupdate', updateTimerDisplay);
+      audioEl.addEventListener('ended', () => {
+        if (previewIcon) previewIcon.textContent = '▶';
+        if (previewLabel) previewLabel.textContent = 'Reproducir';
+        if (previewBar) previewBar.style.width = '0%';
+        audioEl.currentTime = 0;
+      });
+
+      activePreviewCleanup = () => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      };
+
+      function startPlayback() {
+        audioEl.play()
+          .then(() => {
+            previewIcon.textContent = '⏸';
+            previewLabel.textContent = 'Pausar';
+          })
+          .catch(() => {
+            previewIcon.textContent = '▶';
+            previewLabel.textContent = 'Reproducir';
+          });
+      }
+
+      previewBtn.addEventListener('click', () => {
+        if (!audioEl.paused) {
+          audioEl.pause();
+          previewIcon.textContent = '▶';
+          previewLabel.textContent = 'Reanudar';
+          return;
+        }
+        startPlayback();
+      });
+
+      progressContainer.addEventListener('click', (e) => {
+        if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        const rect = progressContainer.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        audioEl.currentTime = ratio * audioEl.duration;
+        updateTimerDisplay();
+      });
+
+      startPlayback();
+    }
+
+    function renderVoucherContent(item) {
+      const isRedeemed = redeemedVouchers.includes(item.codigoVale);
+
+      modalBody.innerHTML = `
+        <div class="relative p-5 sm:p-6 rounded-2xl bg-black/35 border border-dashed border-royal-400/55 space-y-3">
+          <div class="flex justify-between items-center text-[11px] text-royal-300 font-mono tracking-wider">
+            <span>CUPÓN OFICIAL</span>
+            <span>#${item.codigoVale}</span>
+          </div>
+          <p class="text-emerald-50 text-[15px] sm:text-lg font-medium leading-relaxed">
+            ${item.descripcionVale}
+          </p>
+          <p class="text-xs text-emerald-300/65 pt-2.5 border-t border-white/[0.08]">
+            * ${item.condiciones}
+          </p>
+        </div>
+
+        <button id="redeem-btn" type="button"
+          class="w-full py-3.5 px-5 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2 ${
+            isRedeemed
+              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-default'
+              : 'bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white shadow-lg cursor-pointer'
+          }">
+          ${isRedeemed ? '✅ Vale canjeado (¡Disfrútalo!)' : '🎟️ Canjear este vale ahora'}
+        </button>
+      `;
+
+      const redeemBtn = document.getElementById('redeem-btn');
+      if (!isRedeemed) {
+        redeemBtn.addEventListener('click', () => {
+          redeemedVouchers.push(item.codigoVale);
+          localStorage.setItem(STORAGE_KEY_REDEEMED, JSON.stringify(redeemedVouchers));
+          redeemBtn.textContent = '✅ Vale canjeado (¡Disfrútalo!)';
+          redeemBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-semibold text-sm bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-default';
+          showToast('¡Vale canjeado! Hazle captura y mándamela 💜');
+        });
+      }
+    }
+
+    function renderLetterContent(item) {
+      const imageBlock = item.imagen
+        ? `
+          <div class="rounded-2xl overflow-hidden border border-white/10 bg-black/35 flex items-center justify-center p-1.5">
+            <img
+              src="${item.imagen}"
+              alt="${item.titulo}"
+              onerror="this.onerror=null; this.src='${FOTO_PLACEHOLDER}';"
+              class="w-full max-h-[45dvh] sm:max-h-80 object-contain mx-auto rounded-xl"
+            />
+          </div>
+        `
+        : '';
+
+      const paragraphs = item.texto
+        .split('\n\n')
+        .map(p => `<p class="mb-3.5 last:mb-0">${p}</p>`)
+        .join('');
+
+      modalBody.innerHTML = `
+        ${imageBlock}
+        <div class="p-4 sm:p-6 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-emerald-100/95 text-[15px] sm:text-base leading-relaxed">
+          ${paragraphs}
+        </div>
+      `;
+    }
+
+    function renderListContent(item) {
+      const listHtml = item.items
+        .map((text, idx) => `
+          <li class="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/[0.07]">
+            <span class="w-6 h-6 rounded-full bg-royal-500/20 border border-royal-400/40 text-royal-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <span class="text-[14px] sm:text-[15px] text-emerald-100/95 leading-snug">${text}</span>
+          </li>
+        `)
+        .join('');
+
+      modalBody.innerHTML = `
+        <ul class="space-y-2.5 max-h-[55dvh] overflow-y-auto pr-1">
+          ${listHtml}
+        </ul>
+      `;
+    }
+
+    function renderAudioContent(item) {
+      const lowerSrc = item.audioSrc.toLowerCase();
+      const mimeType = lowerSrc.endsWith('.ogg')
+        ? 'audio/ogg'
+        : lowerSrc.endsWith('.wav')
+          ? 'audio/wav'
+          : 'audio/mpeg';
+
+      modalBody.innerHTML = `
+        <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-royal-400/25 space-y-3.5">
+          <div class="flex items-center gap-2.5 text-royal-300 text-xs font-semibold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-royal-400 animate-ping"></span>
+            <span>Nota de voz grabada para ti</span>
+          </div>
+
+          <audio controls preload="metadata" src="${item.audioSrc}" class="w-full rounded-xl">
+            <source src="${item.audioSrc}" type="${mimeType}" />
+            Tu navegador no soporta el reproductor de audio.
+          </audio>
+        </div>
+
+        <blockquote class="p-4 rounded-2xl bg-royal-950/35 border-l-4 border-royal-400 italic text-emerald-100/90 text-sm sm:text-[15px] leading-relaxed">
+          ${item.transcripcion}
+        </blockquote>
+      `;
+    }
+
+    function renderScratchContent(item) {
+      const linkHtml = item.enlaceUrl
+        ? `
+          <a href="${item.enlaceUrl}" target="_blank" rel="noopener noreferrer"
+             class="mt-3 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+            <span>${item.enlaceTexto || 'Pulsa aquí'}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        `
+        : '';
+
+      modalBody.innerHTML = `
+        <p class="text-sm text-emerald-200/85">${item.instruccion}</p>
+
+        <div class="relative w-full min-h-[12.5rem] rounded-2xl overflow-hidden border border-royal-400/50 select-none bg-gradient-to-br from-forest-950 via-royal-950 to-forest-900 flex flex-col items-center justify-center p-5 text-center shadow-inner">
+          <div class="z-0 flex flex-col items-center">
+            <h3 class="font-bold text-lg sm:text-xl text-royal-300 mb-1.5">${item.premioTitulo}</h3>
+            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">${item.premioDetalle}</p>
+            ${linkHtml}
+          </div>
+
+          <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+        </div>
+      `;
+
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 400;
+      canvas.height = rect.height || 200;
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#7e22ce');
+      grad.addColorStop(0.5, '#9333ea');
+      grad.addColorStop(1, '#581c87');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#f3e8ff';
+      ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ RASCA AQUÍ CON EL DEDO ✨', canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+      let strokeCount = 0;
+      let revealed = false;
+
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - r.left) * (canvas.width / r.width),
+          y: (clientY - r.top) * (canvas.height / r.height)
+        };
+      }
+
+      function checkScratchProgress() {
+        if (revealed) return;
+        strokeCount++;
+        if (strokeCount % 12 !== 0) return;
+
+        try {
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let transparent = 0;
+          const step = 16;
+          for (let i = 3; i < pixels.length; i += step) {
+            if (pixels[i] === 0) transparent++;
+          }
+          const totalSampled = pixels.length / step;
+          if (transparent / totalSampled > 0.35) {
+            revealed = true;
+            canvas.style.opacity = '0';
+            canvas.style.pointerEvents = 'none';
+          }
+        } catch (err) {}
+      }
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 28, 0, Math.PI * 2);
+        ctx.fill();
+        checkScratchProgress();
+      }
+
+      canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+      canvas.addEventListener('mousemove', scratch);
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+
+      canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); }, { passive: false });
+      canvas.addEventListener('touchmove', scratch, { passive: false });
+      canvas.addEventListener('touchend', () => { isDrawing = false; });
+    }
+
+    function renderRouletteContent(item) {
+      const optionsHtml = item.opciones
+        .map((op, i) => `
+          <div id="roulette-opt-${i}" class="p-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.04] text-sm sm:text-[15px] text-emerald-100 transition-all duration-150">
+            ${op}
+          </div>
+        `)
+        .join('');
+
+      modalBody.innerHTML = `
+        <p class="text-sm text-emerald-200/80">Pulsa el botón para que el destino elija nuestro próximo plan juntos:</p>
+        <div class="space-y-2" id="roulette-list">
+          ${optionsHtml}
+        </div>
+        <button id="spin-roulette-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition cursor-pointer">
+          🎲 Girar Ruleta de Citas
+        </button>
+        <div id="roulette-result" class="hidden p-4 rounded-2xl bg-royal-500/15 border border-royal-400/50 text-center text-sm font-semibold text-royal-200"></div>
+      `;
+
+      const spinBtn = document.getElementById('spin-roulette-btn');
+      const resultEl = document.getElementById('roulette-result');
+
+      spinBtn.addEventListener('click', () => {
+        spinBtn.disabled = true;
+        spinBtn.classList.add('opacity-60');
+        resultEl.classList.add('hidden');
+
+        const total = item.opciones.length;
+        const winnerIndex = Math.floor(Math.random() * total);
+        let step = 0;
+        const maxSteps = 18 + winnerIndex;
+
+        const interval = setInterval(() => {
+          for (let i = 0; i < total; i++) {
+            const el = document.getElementById(`roulette-opt-${i}`);
+            el.classList.remove('border-royal-400', 'bg-royal-500/25', 'scale-[1.02]', 'font-bold');
+          }
+
+          const current = step % total;
+          const activeEl = document.getElementById(`roulette-opt-${current}`);
+          activeEl.classList.add('border-royal-400', 'bg-royal-500/25', 'scale-[1.02]', 'font-bold');
+
+          if (step >= maxSteps) {
+            clearInterval(interval);
+            spinBtn.disabled = false;
+            spinBtn.classList.remove('opacity-60');
+            spinBtn.textContent = '🔄 Volver a girar';
+            resultEl.textContent = `¡Plan elegido! Nos toca: ${item.opciones[winnerIndex]}`;
+            resultEl.classList.remove('hidden');
+          }
+          step++;
+        }, 90);
+      });
+    }
+
+    function renderQuizContent(item) {
+      let currentQ = 0;
+      let score = 0;
+      let answered = false;
+
+      function renderQuestion() {
+        answered = false;
+        const q = item.preguntas[currentQ];
+        const isLast = currentQ === item.preguntas.length - 1;
+
+        const buttonsHtml = q.opciones
+          .map((opt, idx) => `
+            <button type="button" data-idx="${idx}" class="quiz-opt w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-royal-500/15 active:scale-[0.99] border border-white/[0.09] hover:border-royal-400/60 text-sm text-emerald-100 transition cursor-pointer leading-snug">
+              ${opt}
+            </button>
+          `)
+          .join('');
+
+        modalBody.innerHTML = `
+          <div class="flex justify-between items-center text-xs text-royal-300 font-semibold">
+            <span>Pregunta ${currentQ + 1} de ${item.preguntas.length}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/[0.06]">Aciertos: ${score}</span>
+          </div>
+          <p class="text-[15px] sm:text-base font-semibold text-white leading-snug">${q.pregunta}</p>
+          <div class="space-y-2">${buttonsHtml}</div>
+          <div id="quiz-feedback" class="hidden p-3.5 rounded-2xl text-sm font-medium"></div>
+          <button id="quiz-next-btn" type="button" class="hidden w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition cursor-pointer">
+            ${isLast ? 'Ver resultado final ✨' : 'Siguiente pregunta →'}
+          </button>
+        `;
+
+        const optionButtons = modalBody.querySelectorAll('.quiz-opt');
+        const feedbackEl = document.getElementById('quiz-feedback');
+        const nextBtn = document.getElementById('quiz-next-btn');
+
+        optionButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+
+            const chosen = Number(btn.getAttribute('data-idx'));
+            const isCorrect = chosen === q.correcta;
+
+            optionButtons.forEach((b, idx) => {
+              b.disabled = true;
+              b.classList.remove('hover:bg-royal-500/15', 'hover:border-royal-400/60', 'cursor-pointer');
+              b.classList.add('cursor-default');
+
+              if (idx === q.correcta) {
+                b.classList.remove('border-white/[0.09]', 'bg-white/[0.04]');
+                b.classList.add('border-emerald-400/70', 'bg-emerald-500/20', 'text-emerald-100', 'font-semibold');
+              } else if (idx !== chosen) {
+                b.classList.add('opacity-50');
+              }
+            });
+
+            if (isCorrect) {
+              score++;
+              feedbackEl.textContent = 'Esa eees good girl';
+              feedbackEl.className = 'p-3.5 rounded-2xl text-sm font-medium bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            } else {
+              btn.classList.remove('border-white/[0.09]', 'bg-white/[0.04]');
+              btn.classList.add('border-rose-400/70', 'bg-rose-500/20', 'text-rose-100');
+              feedbackEl.textContent = 'Pero que dices melonaaa';
+              feedbackEl.className = 'p-3.5 rounded-2xl text-sm font-medium bg-rose-500/15 border border-rose-400/35 text-rose-200';
+            }
+
+            feedbackEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+          });
+        });
+
+        nextBtn.addEventListener('click', () => {
+          currentQ++;
+          if (currentQ < item.preguntas.length) {
+            renderQuestion();
+          } else {
+            const total = item.preguntas.length;
+            const isPerfect = score === total;
+            const finalMessage = isPerfect
+              ? (item.mensajePleno || item.mensajeFinal || '¡Pleno! Lo has acertado todo.')
+              : (item.mensajeOtro || item.mensajeFinal || '¡Muy bien jugado!');
+
+            modalBody.innerHTML = `
+              <div class="p-6 rounded-2xl bg-gradient-to-br from-royal-900/50 to-black/40 border border-royal-400/45 text-center space-y-3">
+                <div class="text-4xl">${isPerfect ? '🏆🎉' : '💜✨'}</div>
+                <div class="inline-block px-3.5 py-1 rounded-full bg-black/40 border border-royal-400/40 text-royal-300 text-xs sm:text-sm font-bold">
+                  Has acertado ${score} de ${total}
+                </div>
+                <p class="text-emerald-50 text-[15px] sm:text-base leading-relaxed font-medium">
+                  ${finalMessage}
+                </p>
+              </div>
+            `;
+          }
+        });
+      }
+
+      renderQuestion();
+    }
+
+    function renderLockContent(item) {
+      modalBody.innerHTML = `
+        <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-royal-400/25 space-y-4">
+          <p class="text-sm sm:text-[15px] text-emerald-100/90">${item.pista}</p>
+
+          <form id="secret-lock-form" class="space-y-3">
+            <input
+              id="secret-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Escribe la clave aquí..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-black/35 border border-white/15 focus:border-royal-400 focus:outline-none text-white placeholder-emerald-300/45 text-base sm:text-sm"
+            />
+            <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition cursor-pointer">
+              🔓 Desbloquear sorpresa
+            </button>
+          </form>
+
+          <p id="lock-error" class="text-xs text-rose-300 hidden">Esa no es la clave secreta, ¡prueba otra vez!</p>
+        </div>
+      `;
+
+      const form = document.getElementById('secret-lock-form');
+      const input = document.getElementById('secret-input');
+      const errorEl = document.getElementById('lock-error');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userVal = input.value.trim().toLowerCase();
+        const expected = String(item.respuestaSecreta).trim().toLowerCase();
+
+        if (userVal === expected) {
+          modalBody.innerHTML = `
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-royal-900/60 via-forest-900/80 to-black/50 border border-royal-400/60 text-center space-y-3 shadow-xl">
+              <div class="text-4xl">✨💜✨</div>
+              <p class="text-white text-[15px] sm:text-lg leading-relaxed font-medium">
+                ${item.mensajeDesbloqueado}
+              </p>
+            </div>
+          `;
+        } else {
+          errorEl.classList.remove('hidden');
+          input.classList.add('animate-shake', 'border-rose-400');
+          setTimeout(() => input.classList.remove('animate-shake'), 500);
+        }
+      });
+    }
+
+    function initSparkles() {
+      const container = document.getElementById('sparkles-container');
+      if (!container) return;
+      const colors = ['rgba(255, 255, 255, 0.45)', 'rgba(192, 132, 252, 0.35)', 'rgba(253, 230, 138, 0.35)'];
+      const flakes = ['❄', '✦', '•'];
+
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'sparkle select-none';
+        const isSnowflake = i % 2 === 0;
+        if (isSnowflake) {
+          dot.textContent = flakes[i % flakes.length];
+          dot.style.fontSize = `${Math.random() * 7 + 8}px`;
+          dot.style.color = colors[i % colors.length];
+        } else {
+          const size = Math.random() * 3.5 + 2;
+          dot.style.width = `${size}px`;
+          dot.style.height = `${size}px`;
+          dot.style.borderRadius = '9999px';
+          dot.style.backgroundColor = colors[i % colors.length];
+        }
+        dot.style.left = `${Math.random() * 100}vw`;
+        dot.style.animationDuration = `${Math.random() * 10 + 11}s`;
+        dot.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    initSparkles();
+    renderCalendar();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
