@@ -4,10 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#031914" />
+  <!-- 👇 CAMBIA EL TÍTULO DE LA PESTAÑA DEL NAVEGADOR AQUÍ 👇 -->
   <title>Nuestro Calendario de Adviento</title>
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Fuentes elegantes de Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -43,6 +46,7 @@
   </script>
 
   <style>
+    /* Estilos base y pulido táctil para móvil */
     * {
       -webkit-tap-highlight-color: transparent;
     }
@@ -58,12 +62,14 @@
       overflow-x: hidden;
     }
 
+    /* Superficie cristalina limpia */
     .glass-surface {
       background: linear-gradient(160deg, rgba(11, 56, 44, 0.62) 0%, rgba(4, 28, 22, 0.82) 100%);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
 
+    /* Animación de sacudida cuando un día está bloqueado */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-5px) rotate(-1deg); }
@@ -75,6 +81,7 @@
       animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
+    /* Brillo limpio para las casillas desbloqueadas sin abrir */
     @keyframes pulseGlow {
       0%, 100% {
         box-shadow: 0 8px 24px -6px rgba(168, 85, 247, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -87,6 +94,7 @@
       animation: pulseGlow 3.2s infinite ease-in-out;
     }
 
+    /* Entrada suave del modal (bottom-sheet en móvil, centrado en escritorio) */
     @keyframes sheetIn {
       from {
         opacity: 0;
@@ -101,6 +109,7 @@
       animation: sheetIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    /* Partículas sutiles flotantes */
     @media (prefers-reduced-motion: no-preference) {
       .sparkle {
         position: fixed;
@@ -122,6 +131,7 @@
         }
       }
 
+      /* Guirnalda de luces navideñas */
       @keyframes bulbTwinkle {
         0%, 100% {
           opacity: 1;
@@ -143,6 +153,7 @@
       }
     }
 
+    /* Scrollbar minimalista */
     ::-webkit-scrollbar {
       width: 5px;
     }
@@ -154,6 +165,7 @@
       border-radius: 9999px;
     }
 
+    /* Canvas del rasca y gana */
     #scratch-canvas {
       touch-action: none;
       cursor: crosshair;
@@ -163,9 +175,12 @@
 </head>
 
 <body class="antialiased selection:bg-royal-600 selection:text-white relative pb-[env(safe-area-inset-bottom)]">
+  <!-- Guirnalda de luces navideñas superior fija (no interfiere con clics) -->
   <div class="fixed top-0 left-0 right-0 z-20 pointer-events-none overflow-hidden" aria-hidden="true">
     <svg class="w-full h-9 sm:h-11" viewBox="0 0 600 44" preserveAspectRatio="none">
+      <!-- Cable curvo -->
       <path d="M-10,6 Q65,24 140,8 T290,8 T440,8 T610,8" fill="none" stroke="rgba(167, 243, 208, 0.25)" stroke-width="1.5" />
+      <!-- Bombillas cálidas, moradas y esmeralda -->
       <g class="xmas-bulb">
         <rect x="42" y="13" width="4" height="4" rx="1" fill="#064e3b" />
         <ellipse cx="44" cy="22" rx="4.2" ry="6.5" fill="#fde68a" style="filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.9));" />
@@ -201,104 +216,183 @@
     </svg>
   </div>
 
+  <!-- Contenedor decorativo de destellos -->
   <div id="sparkles-container" aria-hidden="true"></div>
 
+  <!-- Pantalla de bloqueo inicial (Contraseña de acceso: 020825) -->
+  <div id="app-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-950/95 backdrop-blur-2xl">
+    <div class="w-full max-w-sm p-6 sm:p-8 rounded-3xl glass-surface border border-royal-400/35 shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-royal-500/20 border border-royal-400/40 flex items-center justify-center text-2xl shadow-inner">
+        🎄
+      </div>
+      <div class="space-y-1.5">
+        <span class="inline-block text-[11px] uppercase tracking-widest text-royal-300 font-semibold">Acceso privado</span>
+        <h2 class="font-serif text-3xl font-bold text-white">Nuestro Adviento</h2>
+        <p class="text-xs sm:text-sm text-emerald-200/75">Introduce la clave secreta para entrar</p>
+      </div>
+      <form id="app-lock-form" class="space-y-3">
+        <input
+          id="app-lock-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="••••••"
+          class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-royal-400 focus:outline-none text-center text-white tracking-[0.35em] text-lg font-mono placeholder-emerald-300/35"
+        />
+        <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg transition cursor-pointer">
+          Entrar ✨
+        </button>
+      </form>
+      <p id="app-lock-error" class="text-xs text-rose-300 hidden">Contraseña incorrecta, inténtalo de nuevo 💜</p>
+    </div>
+  </div>
+
+  <!-- Contenedor principal optimizado para lectura móvil -->
   <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-10">
+
+    <!-- Encabezado y tarjeta unificada de contador + progreso -->
     <header class="text-center max-w-xl mx-auto mb-7 sm:mb-11">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] backdrop-blur-md border border-white/10 text-royal-300 text-[11px] sm:text-xs font-medium tracking-wide mb-3.5 shadow-sm">
-        <span>🎄 24 días de diciembre contigo ✨</span>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-surface border border-royal-400/30 text-royal-300 text-xs font-medium mb-3.5 shadow-sm">
+        <span>❄️ 24 días de diciembre contigo 💚</span>
       </div>
 
-      <h1 class="font-serif text-[2.35rem] leading-[1.08] sm:text-5xl md:text-6xl font-bold tracking-tight text-emerald-50 mb-2.5">
-        Nuestro Calendario de <span class="text-transparent bg-clip-text bg-gradient-to-r from-royal-300 via-amber-200 to-emerald-300">Adviento</span>
+      <h1 class="font-serif text-[2.35rem] leading-[1.08] sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-2.5">
+        Nuestro Calendario de
+        <span class="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-royal-300 to-emerald-300">Adviento</span>
       </h1>
 
-      <p class="text-emerald-200/75 text-[13px] sm:text-base leading-relaxed max-w-sm sm:max-w-md mx-auto">
-        Cada día de diciembre esconde una sorpresa pensada solo para ti. Abre una casilla cada día.
+      <p class="text-emerald-100/75 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+        Cada día esconde un recuerdo, un detalle o un plan pensado solo para ti. Abre una casilla cada día.
       </p>
 
-      <div id="countdown-wrapper" class="relative mt-5 sm:mt-7 p-4 sm:p-5 rounded-3xl glass-surface border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-4 overflow-hidden">
-        <span class="absolute top-2.5 right-3.5 text-sm opacity-75 select-none pointer-events-none" aria-hidden="true">❄️</span>
-        <span class="absolute top-2.5 left-3.5 text-sm opacity-75 select-none pointer-events-none" aria-hidden="true">🎄</span>
-        <div>
-          <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-royal-300/90 mb-2.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-royal-400 animate-ping"></span>
-            <span id="countdown-label">Calculando próxima sorpresa...</span>
+      <!-- Tarjeta única con contador regresivo + progreso -->
+      <div id="countdown-wrapper" class="mt-5 sm:mt-7 p-4 sm:p-5 rounded-3xl glass-surface border border-amber-200/20 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.65)]">
+        <div class="flex items-center justify-center gap-2 text-xs font-semibold text-royal-300 mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>
+          <span id="countdown-label">Calculando próxima sorpresa...</span>
+        </div>
+
+        <div id="countdown-boxes" class="grid grid-flow-col auto-cols-fr gap-2 sm:gap-2.5">
+          <div id="cd-days-box" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-black/30 border border-white/[0.07]">
+            <span id="cd-days" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums">00</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-200/60 font-medium mt-0.5">Días</span>
           </div>
 
-          <div id="countdown-boxes" class="grid grid-flow-col auto-cols-fr gap-2 sm:gap-3">
-            <div id="cd-days-box" class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
-              <span id="cd-days" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
-              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Días</span>
-            </div>
-
-            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
-              <span id="cd-hours" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
-              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Horas</span>
-            </div>
-
-            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-forest-950/75 border border-white/[0.07]">
-              <span id="cd-minutes" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums leading-none">00</span>
-              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-300/70 font-medium mt-1">Min</span>
-            </div>
-
-            <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-royal-950/50 border border-royal-400/25">
-              <span id="cd-seconds" class="font-mono text-lg sm:text-2xl font-bold text-royal-300 tabular-nums leading-none">00</span>
-              <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-royal-300/80 font-medium mt-1">Seg</span>
-            </div>
+          <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-black/30 border border-white/[0.07]">
+            <span id="cd-hours" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums">00</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-200/60 font-medium mt-0.5">Horas</span>
           </div>
 
-          <div id="countdown-finished" class="hidden py-1.5 text-center">
-            <p class="text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-royal-300 via-purple-200 to-emerald-300">
-              🎄 ¡Todas las recompensas desbloqueadas! Feliz Navidad 💜
-            </p>
+          <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-black/30 border border-white/[0.07]">
+            <span id="cd-minutes" class="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums">00</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-emerald-200/60 font-medium mt-0.5">Min</span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-2 px-1.5 rounded-2xl bg-royal-900/35 border border-royal-400/30">
+            <span id="cd-seconds" class="font-mono text-lg sm:text-2xl font-bold text-royal-300 tabular-nums">00</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-royal-300/80 font-medium mt-0.5">Seg</span>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-white/[0.07]">
-          <div class="flex justify-between items-center text-[11px] sm:text-xs text-emerald-200/75 mb-1.5 font-medium">
+        <div id="countdown-finished" class="hidden py-1.5 text-center">
+          <p class="text-sm font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-royal-300 to-emerald-300">
+            🎄 ¡Todas las recompensas desbloqueadas! Feliz Navidad 💜
+          </p>
+        </div>
+
+        <!-- Barra de progreso integrada -->
+        <div class="mt-4 pt-3.5 border-t border-white/[0.08]">
+          <div class="flex justify-between items-center text-[11px] text-emerald-200/75 mb-1.5 font-medium">
             <span>Progreso navideño</span>
             <span id="progress-text" class="text-royal-300 font-semibold">0 / 24 abiertos</span>
           </div>
-          <div class="w-full h-2 bg-forest-950/90 rounded-full overflow-hidden p-[2px] border border-white/[0.06]">
-            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-royal-500 to-royal-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden p-0.5">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-royal-400 to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
       </div>
     </header>
 
+    <!-- Cuadrícula de los 24 días (3 columnas en móvil, 4 en tablet, 6 en escritorio) -->
     <main>
       <div id="calendar-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4">
+        <!-- Las 24 tarjetas se generan dinámicamente desde JavaScript -->
       </div>
     </main>
 
-    <footer class="mt-10 sm:mt-14 pt-6 border-t border-white/[0.08] flex items-center justify-center text-xs text-emerald-300/65">
+    <!-- ===================================================================== -->
+    <!-- 👇 PIE DE PÁGINA Y MODO DESARROLLADOR 👇                              -->
+    <!-- ===================================================================== -->
+    <footer class="mt-10 sm:mt-14 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3.5 text-xs text-emerald-300/65">
       <p class="flex items-center gap-1.5">
         <span>🎄</span>
         <span>Hecho con todo mi cariño para ti</span>
         <span>💚💜</span>
       </p>
+
+      <div class="flex items-center gap-2.5">
+        <button id="dev-mode-btn" type="button" class="inline-flex items-center gap-2 glass-surface px-3.5 py-2 rounded-2xl border border-white/10 hover:border-royal-400/40 text-emerald-200/80 hover:text-royal-300 font-medium transition cursor-pointer">
+          <span id="dev-status-dot" class="w-2 h-2 rounded-full bg-emerald-400/40"></span>
+          <span id="dev-mode-label">Modo Desarrollador</span>
+        </button>
+        <button id="reset-progress-btn" type="button" class="hidden glass-surface px-3.5 py-2 rounded-2xl border border-white/10 hover:border-rose-400/40 text-emerald-300/75 hover:text-rose-300 font-medium transition cursor-pointer">
+          Reiniciar
+        </button>
+      </div>
     </footer>
   </div>
 
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 flex justify-center">
-    <div class="bg-forest-950/95 backdrop-blur-xl border border-royal-400/40 text-emerald-50 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium max-w-md">
-      <span class="flex items-center justify-center w-7 h-7 rounded-full bg-royal-500/20 text-royal-300 shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+  <!-- Modal de contraseña para Modo Desarrollador (Clave: 28320) -->
+  <div id="dev-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div class="modal-animate-in relative w-full max-w-xs p-6 rounded-3xl bg-gradient-to-b from-forest-800/95 to-forest-950/98 border border-royal-400/35 shadow-2xl text-emerald-50 space-y-4">
+      <button id="close-dev-modal-btn" type="button" aria-label="Cerrar" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/[0.07] hover:bg-royal-600 text-emerald-100 flex items-center justify-center transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="space-y-1 pr-6">
+        <span class="text-[10px] uppercase tracking-widest text-royal-300 font-semibold">Acceso restringido</span>
+        <h3 class="font-serif text-2xl font-bold text-white">Modo Desarrollador</h3>
+        <p class="text-xs text-emerald-200/75">Introduce el código para desbloquear todos los días:</p>
+      </div>
+      <form id="dev-lock-form" class="space-y-3">
+        <input
+          id="dev-lock-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="•••••"
+          class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/15 focus:border-royal-400 focus:outline-none text-center text-white tracking-[0.3em] text-base font-mono placeholder-emerald-300/35"
+        />
+        <button type="submit" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-royal-600 to-purple-600 hover:from-royal-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+          Desbloquear todo 🔓
+        </button>
+      </form>
+      <p id="dev-lock-error" class="text-xs text-rose-300 hidden text-center">Código incorrecto</p>
+    </div>
+  </div>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="mx-auto max-w-sm bg-forest-900/95 backdrop-blur-xl border border-royal-400/50 text-emerald-50 px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span class="flex items-center justify-center w-6 h-6 rounded-full bg-royal-500/25 text-royal-300 shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
       </span>
       <span id="toast-message">Aún no puedes abrir este día</span>
     </div>
   </div>
 
+  <!-- Modal / Bottom-Sheet en móvil y diálogo centrado en escritorio -->
   <div id="day-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md transition-opacity duration-300" role="dialog" aria-modal="true">
     <div id="modal-card" class="modal-animate-in relative w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto bg-gradient-to-b from-forest-800/95 to-forest-950/98 backdrop-blur-2xl border-t sm:border border-royal-400/35 rounded-t-[2rem] sm:rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.6)] p-5 pb-8 sm:p-7 text-emerald-50">
 
+      <!-- Indicador visual de arrastre para móvil -->
       <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden" aria-hidden="true"></div>
 
+      <!-- Botón cerrar modal con área táctil amplia (40x40px) -->
       <button id="close-modal-btn" type="button" aria-label="Cerrar ventana" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/[0.07] hover:bg-royal-600 active:scale-95 text-emerald-100 hover:text-white flex items-center justify-center transition border border-white/10">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
+      <!-- Cabecera del Modal -->
       <div class="mb-5 pr-11">
         <div class="flex flex-wrap items-center gap-1.5 mb-2">
           <span id="modal-day-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-royal-500/20 text-royal-300 border border-royal-400/30">
@@ -313,14 +407,20 @@
         </h2>
       </div>
 
+      <!-- Cuerpo dinámico del Modal (cambia según el tipo de sorpresa) -->
       <div id="modal-body" class="space-y-4">
+        <!-- Inyectado por JS -->
       </div>
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- 👇 ZONA DE PERSONALIZACIÓN: AQUÍ EDITAS TODOS LOS 24 DÍAS DE TU CALENDARIO 👇 -->
+  <!-- ========================================================================= -->
   <script>
     const ANIO_CALENDARIO = new Date().getFullYear();
 
+    // Imagen SVG de respaldo por si aún no has puesto tu foto en la carpeta img/
     const FOTO_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
         <defs>
@@ -337,6 +437,7 @@
       </svg>
     `);
 
+    // Carátula SVG de respaldo para las canciones
     const CARATULA_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
         <defs>
@@ -353,6 +454,7 @@
     `);
 
     const DIAS_ADVIENTO = [
+      // ==================== DÍA 1 ====================
       {
         dia: 1,
         tipo: "foto",
@@ -362,6 +464,8 @@
         fechaRecuerdo: "31 de Julio • Nuestra primera cita",
         texto: "Quería empezar diciembre recordando este momento. Ese día supe que cualquier plan contigo se convierte en mi parte favorita de la semana. Gracias por hacerme tan feliz Carla <3."
       },
+
+      // ==================== DÍA 2 ====================
       {
         dia: 2,
         tipo: "cancion",
@@ -372,24 +476,30 @@
         cancion: "Bad Things",
         artista: "Cailin Russo",
         enlace: "https://open.spotify.com/intl-es/track/2QMV9Kj5BFo8kjggLVHf86?si=ffe2141c36d74283",
-        texto: "Cada vez que suena esta cancion, recuerdo lo bonito que fue verme Heated Rivalry contigo por primera vez. Esta cancion siempre me hace recurdar lo enamorado que estoy de ti y que da iguan cuantas veces veamos una serie o peli, jamas la vere entera, ya que estare muy ocupado viendote a ti. Disfruta de tu dia mi chica y feliz masume <3"
+        texto: "Cada vez que suena esta canción, recuerdo lo bonito que fue ver Heated Rivalry contigo por primera vez. Esta canción siempre me hace recordar lo enamorado que estoy de ti y que da igual cuántas veces veamos una serie o peli: jamás la veré entera, ya que estaré muy ocupado viéndote a ti. Disfruta de tu día, mi chica, y feliz masume <3"
       },
+
+      // ==================== DÍA 3 ====================
       {
         dia: 3,
         tipo: "vale",
         etiqueta: "Vale Regalo",
-        titulo: "Quitame los puntos negros y granos que quieras hoy",
+        titulo: "Quítame los puntos negros y granos que quieras hoy",
         codigoVale: "ADV-03-TORTURA",
-        descripcionVale: "Válido para quitarme todos los granos que quieras, de la parte del cuerpo que sea, no podre decirte que no en ningun momento, pero solo lo puedes usar un dia eh, que te conozco",
-        condiciones: "Canjeable en cualquier momento del dia"
+        descripcionVale: "Válido para quitarme todos los granos que quieras, de la parte del cuerpo que sea. No podré decirte que no en ningún momento, pero solo lo puedes usar un día, eh, que te conozco.",
+        condiciones: "Canjeable en cualquier momento del día."
       },
+
+      // ==================== DÍA 4 ====================
       {
         dia: 4,
         tipo: "carta",
         etiqueta: "Nota para ti",
         titulo: "Lo que más admiro de ti 💚",
-        texto: "Llevamos mucho tiempo juntos y ya conozco muchas de tus inseguridades. Pero mientras que sigamos juntos te voy a recordar cada dia que pase tus cositas buenas, como tu sentido comun, tus ojitos preciosos que se ponen brillantes cada vez que me miras, tu mentalidad ordenada y resolutiva, lo rico que me cocinas siempre, lo linda que es tu cara y tu cuerpo perfectamente esculpido y la nueva gran adicion, tu sonrisa con tus dientes perfectos.\n\nNo cambiaría por nada todo lo que estamos construyendo juntos. Pasa un dia precioso mi chica guapa y preciosa"
+        texto: "Llevamos mucho tiempo juntos y ya conozco muchas de tus inseguridades. Pero mientras sigamos juntos te voy a recordar cada día que pase tus cositas buenas, como tu sentido común, tus ojitos preciosos que se ponen brillantes cada vez que me miras, tu mentalidad ordenada y resolutiva, lo rico que me cocinas siempre, lo linda que es tu cara y tu cuerpo perfectamente esculpido, y la nueva gran adición: tu sonrisa con tus dientes perfectos.\n\nNo cambiaría por nada todo lo que estamos construyendo juntos. Pasa un día precioso, mi chica guapa y preciosa."
       },
+
+      // ==================== DÍA 5 ====================
       {
         dia: 5,
         tipo: "rasca",
@@ -397,8 +507,10 @@
         titulo: "¡Rasca la tarjeta morada!",
         instruccion: "Pasa el dedo por encima del recuadro para descubrir tu premio:",
         premioTitulo: "Noche de Cine + Comida a Domicilio",
-        premioDetalle: "Tú eliges la película (sin derecho a veto por mi parte) y yo pido lo que tu quieras."
+        premioDetalle: "Tú eliges la película (sin derecho a veto por mi parte) y yo pido lo que tú quieras."
       },
+
+      // ==================== DÍA 6 ====================
       {
         dia: 6,
         tipo: "foto",
@@ -406,8 +518,10 @@
         titulo: "Mi foto favorita tuya",
         imagen: "img/dia6.jpeg",
         fechaRecuerdo: "Verano • Valencia",
-        texto: "La primera vez que me dijistes que te hice una buena foto es casualmente y obviamente mi foto favorita. No me creo que este bombon este saliendo con un informatico mediocre como yo xd.. Ten un dia genial mi chica ;3."
+        texto: "La primera vez que me dijiste que te hice una buena foto es casualmente, y obviamente, mi foto favorita. No me creo que este bombón esté saliendo con un informático mediocre como yo xd. Ten un día genial, mi chica ;3."
       },
+
+      // ==================== DÍA 7 ====================
       {
         dia: 7,
         tipo: "ruleta",
@@ -419,49 +533,55 @@
           "🍰 Merienda en el 100 Montaditos",
         ]
       },
+
+      // ==================== DÍA 8 ====================
       {
         dia: 8,
         tipo: "quiz",
         etiqueta: "Mini-Test",
-        titulo: "¿Cuánto sabes nuestra relación?",
+        titulo: "¿Cuánto sabes de nuestra relación?",
         preguntas: [
           {
-            pregunta: "¿Cuál es el restaurante que mas ilusion me hace/ha hecho de ir juntos?",
+            pregunta: "¿Cuál es el restaurante al que más ilusión me hace/ha hecho ir juntos?",
             opciones: ["Running Sushi", "Katsu", "Brasayleña", "Taco Bell"],
             correcta: 2
           },
           {
-            pregunta: "¿Cual ha sido la peli que mas me ha gustado que hemos visto juntos?",
+            pregunta: "¿Cuál ha sido la peli que más me ha gustado de las que hemos visto juntos?",
             opciones: ["Clayface", "Obsession", "Backrooms", "La Bola Negra"],
             correcta: 1
           },
           {
-            pregunta: "¿Quien es el fan numero 1 de nuestra relacion?",
+            pregunta: "¿Quién es el fan número 1 de nuestra relación?",
             opciones: ["Pipi", "Mi padre", "Pablo", "Mario Sánchez"],
             correcta: 2
           },
           {
-            pregunta: "¿Como se llama el Dran CX?",
-            opciones: ["Dran Brave", "Dran Strike", "Dran Buster", " Kim Nam-joon"],
+            pregunta: "¿Cómo se llama el Dran CX?",
+            opciones: ["Dran Brave", "Dran Strike", "Dran Buster", "Kim Nam-joon"],
             correcta: 0
           },
           {
-            pregunta: "¿Cual fue nuestra primera broma interna?",
-            opciones: ["Posilito", "¿Que pensarán de nosotros en japón?", "jinete"],
+            pregunta: "¿Cuál fue nuestra primera broma interna?",
+            opciones: ["Posilito", "¿Qué pensarán de nosotros en Japón?", "Jinete"],
             correcta: 1
           }
         ],
-        mensajePleno: "¡PLENO ABSOLUTO! Has demostrado que me conoces mejor que nadie. Como recompensa, hoy te debo un abrazo gigante y un caprichito en el chino (salgo yo ntp).",
+        mensajePleno: "¡PLENO ABSOLUTO! Has demostrado que me conoces mejor que nadie. Como recompensa, hoy te debo un abrazo gigante y un caprichito en el chino (pago yo, ntp).",
         mensajeOtro: "¡Muy bien jugado! Aunque se te ha escapado alguna, sigues siendo mi persona favorita del mundo. Hoy te debo un abrazo gigante igualmente 💚💜"
       },
+
+      // ==================== DÍA 9 ====================
       {
         dia: 9,
         tipo: "audio",
         etiqueta: "Nota de Voz",
-        titulo: "El mejor audio que me has mandado jamas",
+        titulo: "El mejor audio que me has mandado jamás",
         audioSrc: "audio/dia9.ogg",
-        transcripcion: "Este es mi audio favorito, puede que sea una tonteria, pero me lo pongo de vez en cuando cuando estoy triste para sacarme una sonrisa. Ten un buen dia corazon de melón."
+        transcripcion: "Este es mi audio favorito; puede que sea una tontería, pero me lo pongo de vez en cuando cuando estoy triste para sacarme una sonrisa. Ten un buen día, corazón de melón."
       },
+
+      // ==================== DÍA 10 ====================
       {
         dia: 10,
         tipo: "lista",
@@ -470,65 +590,77 @@
         items: [
           "Cómo te brillan los ojos cuando me miras.",
           "Tu risa contagiosa cuando algo nos hace mucha gracia.",
-          "Los abrazos largos mientras que me dices cosas bonitas.",
+          "Los abrazos largos mientras me dices cosas bonitas.",
           "Tu forma de cuidarme.",
-          "Las muchisimas ganas que tienes de hacerme feliz.",
+          "Las muchísimas ganas que tienes de hacerme feliz.",
           "Tu sentido del humor cuando se te cruzan los cables.",
-          "Lo bien que me chupas la polla boooofff que rico me chupas la polla.",
+          "Lo bien que me chupas la polla boooofff qué rico me chupas la polla.",
           "Tu obsesión y admiración por las cosas que te gustan.",
           "La paz que siento cuando dormimos juntos.",
-          "Que seas exactamente tú, sin filtros y sin cambiar por nadie mas."
+          "Que seas exactamente tú, sin filtros y sin cambiar por nadie más."
         ]
       },
+
+      // ==================== DÍA 11 ====================
       {
         dia: 11,
         tipo: "vale",
         etiqueta: "Vale Regalo",
-        titulo: "Sesión de Masaje con cremita",
+        titulo: "Sesión de masaje con cremita",
         codigoVale: "ADV-11-RELAX",
-        descripcionVale: "Válido por 30 minutos de masaje de cuerpo entero con bts de fondo y con final feliz si lo deseas.",
+        descripcionVale: "Válido por 30 minutos de masaje de cuerpo entero con BTS de fondo y con final feliz si lo deseas.",
         condiciones: "Sin fecha de caducidad. Válido incluso fuera de diciembre."
       },
+
+      // ==================== DÍA 12 ====================
       {
         dia: 12,
         tipo: "cancion",
         etiqueta: "Canción del día",
-        titulo: "La primera cancion con la que te conocí",
+        titulo: "La primera canción con la que te conocí",
         caratula: "img/caratula2.png",
         previewAudio: "audio/cancion2.mp3",
         cancion: "ALTAGAMA",
         artista: "rusowsky",
         enlace: "https://open.spotify.com/intl-es/track/2OGXuOaxAEjSen6gz3w2lB?si=690ee1f1008249dd",
-        texto: "Para bnada mi estilo de cancion, lo cual me parece poetico, ya que al principio pensabas que por nuetros estilos tan diferentes jamas podriamos haber acabado juntos, pero aqui estamos mi chica, en el mejor punto de nuestra relación, y de aqui para arriba. Ten un muy buen dia princesa mia."
+        texto: "Para nada es mi estilo de canción, lo cual me parece poético, ya que al principio pensabas que por nuestros estilos tan diferentes jamás podríamos haber acabado juntos; pero aquí estamos, mi chica, en el mejor punto de nuestra relación, y de aquí para arriba. Ten un muy buen día, princesa mía."
       },
+
+      // ==================== DÍA 13 ====================
       {
         dia: 13,
         tipo: "foto",
         etiqueta: "Recuerdo",
-        titulo: "Nuestras tardes de beyblade",
+        titulo: "Nuestras tardes de Beyblade",
         imagen: "img/dia13.jpeg",
         ocultarPin: true,
         fechaRecuerdo: "Two beys in love, as their bladers",
-        texto: "Ese fue el texto de nuestro primer post conjunto en Instagram, hecho de menos esas tardes de beyblade y patatas de lima que nos pegabamos. Ten un dia precioso mi chica, y recuerda que te quiero mucho."
+        texto: "Ese fue el texto de nuestro primer post conjunto en Instagram. Echo de menos esas tardes de Beyblade y patatas de lima que nos pegábamos. Ten un día precioso, mi chica, y recuerda que te quiero mucho."
       },
+
+      // ==================== DÍA 14 ====================
       {
         dia: 14,
         tipo: "candado",
         etiqueta: "Mensaje Secreto",
-        titulo: "¿En que parte de japón esta Hong Kong?",
-        pista: "Pista: Puede ser que no este en japon xD)",
+        titulo: "¿En qué parte de Japón está Hong Kong?",
+        pista: "Pista: Puede ser que no esté en Japón xD",
         respuestaSecreta: "Hong Kong es china",
-        mensajeDesbloqueado: "Eso eeesss, ay, siempre me preguntare que pensaran de nosotros en Japon..xd. Pasa un buen dia melona."
+        mensajeDesbloqueado: "Eso eeesss, ay, siempre me preguntaré qué pensarán de nosotros en Japón... xd. Pasa un buen día, melona."
       },
+
+      // ==================== DÍA 15 ====================
       {
         dia: 15,
         tipo: "foto",
         etiqueta: "Vídeo",
         titulo: "Día serio.",
-        texto: "Se que puede seer muy duro, pero este video contiene el significado de toda tu vida.",
+        texto: "Sé que puede ser muy duro, pero este vídeo contiene el significado de toda tu vida.",
         enlaceTexto: "Ver vídeo",
         enlaceUrl: "https://www.tiktok.com/@tsm_codrin1/video/7693745564281736470"
       },
+
+      // ==================== DÍA 16 ====================
       {
         dia: 16,
         tipo: "rasca",
@@ -536,17 +668,21 @@
         titulo: "Segundo rasca de diciembre",
         instruccion: "Rasca el recuadro morado para ver qué te ha tocado hoy:",
         premioTitulo: "¡¡PACK DUAL OROCHI CLUSTER!!",
-        premioDetalle: "El orochi cluster que veamos, sera totalmente gratis para ti, ya sea en tienda o online :D"
+        premioDetalle: "El Orochi Cluster que veamos será totalmente gratis para ti, ya sea en tienda u online :D"
       },
+
+      // ==================== DÍA 17 ====================
       {
         dia: 17,
         tipo: "vale",
         etiqueta: "Comodín SPICY",
         titulo: "Comodín: 'Yes bby'",
         codigoVale: "ADV-17-BBY",
-        descripcionVale: "Si usas este cupon, en el proximo polvo que hechemos, yo no te podre decir que no a nada, posiciones, juegos, roles... Siempre acordandonos de nuestra palabra, pero yo estare de acuerdo con todo",
-        condiciones: "Un único uso. dont stop y stop no son lo mismo ;)."
+        descripcionVale: "Si usas este cupón, en el próximo polvo que echemos no te podré decir que no a nada: posiciones, juegos, roles... Siempre acordándonos de nuestra palabra, pero yo estaré de acuerdo con todo.",
+        condiciones: "Un único uso. Don't stop y stop no son lo mismo ;)."
       },
+
+      // ==================== DÍA 18 ====================
       {
         dia: 18,
         tipo: "quiz",
@@ -554,38 +690,42 @@
         titulo: "¿Crees que conoces bien a Mario?",
         preguntas: [
           {
-            pregunta: "¿Cual es mi videojuego favorito?",
-            opciones: ["Tekken 8", "Luigui´s Mansion", "Metal Gear Rising", "Tekken 7", "Super Smash Bros Ultimate"],
+            pregunta: "¿Cuál es mi videojuego favorito?",
+            opciones: ["Tekken 8", "Luigi's Mansion", "Metal Gear Rising", "Tekken 7", "Super Smash Bros Ultimate"],
             correcta: 1
           },
           {
-            pregunta: "¿Cual es mi Bey favorito?",
-            opciones: ["Wizard Rod", "Shark Sclae", "Clock Mirage (Competitivamente)", "Meteor Dragoon"],
+            pregunta: "¿Cuál es mi Bey favorito?",
+            opciones: ["Wizard Rod", "Shark Scale", "Clock Mirage (Competitivamente)", "Meteor Dragoon"],
             correcta: 3
           },
           {
-            pregunta: "¿Que parte del cuerpo es mi favorita para que me rasques?",
+            pregunta: "¿Qué parte del cuerpo es mi favorita para que me rasques?",
             opciones: ["La cabeza", "La espalda", "La nuca", "Los huevecillos"],
             correcta: 2
           },
           {
-            pregunta: "¿Cual es mi trauma de por vida que solo sabes tu?",
-            opciones: ["Miedo a las alturas", "Miedo a el abandono", "Cuando celebre mi cumpleaños en un parque de tirolinas y cuando estaba en la parte mas elevada me hice pis encima y le cayo todo a una trabajadora"],
+            pregunta: "¿Cuál es mi trauma de por vida que solo sabes tú?",
+            opciones: ["Miedo a las alturas", "Miedo al abandono", "Cuando celebré mi cumpleaños en un parque de tirolinas y, cuando estaba en la parte más elevada, me hice pis encima y le cayó todo a una trabajadora"],
             correcta: 2
           }
         ],
         mensajePleno: "¡APROBADO CON MATRÍCULA DE HONOR! Has acertado todas, me conoces al 100%. Tienes derecho a pedir un deseo hoy.",
         mensajeOtro: "¡Nada mal! Casi haces pleno, pero te has ganado igualmente un abrazo enorme y un beso gigante hoy 😉💜"
       },
+
+      // ==================== DÍA 19 ====================
       {
         dia: 19,
         tipo: "foto",
         etiqueta: "Momentos",
-        titulo: "De camino a ls project de carnaval",
+        titulo: "De camino a la Project de Carnaval",
         imagen: "img/dia19.jfif",
         fechaRecuerdo: "15 de Febrero • Carnaval Project 2026",
-        texto: "Mi disfraz favorito de los pocos que hemos podido hacer, y encima, fuimos a un sitio al que a ti te encanta ir y a mi me encanta acompañarte. Por muchas mas projects juntos y disfrazados tambien <3"
+        texto: "Mi disfraz favorito de los pocos que hemos podido hacer y, encima, fuimos a un sitio al que a ti te encanta ir y a mí me encanta acompañarte. Por muchas más Projects juntos y disfrazados también <3"
       },
+
+      // ==================== DÍA 20 ====================
       {
         dia: 20,
         tipo: "lista",
@@ -593,63 +733,95 @@
         titulo: "5 cosas que quiero cumplir contigo este año",
         items: [
           "Sacarme el carnet de conducir y llevarte a muchos sitios.",
-          "Ganar dinero para llevarte a sitios mucho mejores y de forma mas recurrente",
-          "Poder ayudarte mas y saber donde tiene que ir y hacer todo sin que me lo digas",
+          "Ganar dinero para llevarte a sitios mucho mejores y de forma más recurrente.",
+          "Poder ayudarte más y saber dónde tiene que ir y hacerse todo sin que me lo digas.",
           "Sacarnos muchas más fotos impresas para tenerlas en casa.",
-          "Aprender a cocinar platos mas elaborados."
+          "Aprender a cocinar platos más elaborados."
         ]
       },
+
+      // ==================== DÍA 21 ====================
       {
         dia: 21,
         tipo: "rasca",
         etiqueta: "Rasca Sorpresa",
         titulo: "Rasca para descubrir tu sorpresa de hoy",
         instruccion: "Pasa el dedo por encima del recuadro morado:",
-        premioTitulo: "Que verguenza",
-        premioDetalle: "te doy acceso a este video unicamente para que te rias, ya te contare en contexto",
+        premioTitulo: "Qué vergüenza",
+        premioDetalle: "Te doy acceso a este vídeo únicamente para que te rías, ya te contaré el contexto.",
         enlaceTexto: "Pulsa aquí",
         enlaceUrl: "https://www.youtube.com/watch?v=rDMR9vZMrCQ&list=LL&index=1401"
       },
+
+      // ==================== DÍA 22 ====================
       {
         dia: 22,
         tipo: "vale",
         etiqueta: "Vale Regalo",
         titulo: "MARIO, TE QUIERO AQUÍ",
         codigoVale: "ADV-22-VOYPAYÁ",
-        descripcionVale: "Vale para que cuando tu novio quiera ir a hacer una cosa como jugar videojuegos o quedar con otros amigos, cancele cualquier tipo de plan para estar contigo por mensaje o de forma presencial",
-        condiciones: "Un solo uso y se buena :,)"
+        descripcionVale: "Vale para que, cuando tu novio quiera ir a hacer una cosa como jugar videojuegos o quedar con otros amigos, cancele cualquier tipo de plan para estar contigo por mensaje o de forma presencial.",
+        condiciones: "Un solo uso y sé buena :,)"
       },
+
+      // ==================== DÍA 23 ====================
       {
         dia: 23,
         tipo: "carta",
         etiqueta: "Víspera",
         titulo: "Mañana es Nochebuena...",
         imagen: "img/dia23.jpeg",
-        texto: "Hemos llegado casi al final de este calendario, espero que te haya gustado y que te haya hecho reir algun que otro dia.\n\nPrepárate porque mañana se desbloquea la última casilla y tiene una pista muy especial para ti. Ten un muy buen dia miamoorrr"
+        texto: "Hemos llegado casi al final de este calendario; espero que te haya gustado y que te haya hecho reír algún que otro día.\n\nPrepárate porque mañana se desbloquea la última casilla y tiene una pista muy especial para ti. Ten un muy buen día, mi amoorrr."
       },
+
+      // ==================== DÍA 24 ====================
       {
         dia: 24,
         tipo: "candado",
         etiqueta: "¡¡Gran Final!!",
-        titulo: "¡Feliz Nochebuena melonaaa!",
+        titulo: "¡Feliz Nochebuena, melonaaa!",
         pista: "Pista: masume xx/xx/xx",
         respuestaSecreta: "02/08/25",
-        mensajeDesbloqueado: "¡SORPRESA FINAL DESBLOQUEADA! La proxima vez que te vea, tengo preparado un regalo que te va a servir muchisimo y me hace mucha ilusion darte. Pasa un dia genial con tu familia y bueno, no se si estare ahi o no, pero se que de cualquier otra forma, te lo pasaras genial. Eres lo mejor que me ha pasado en mi vida. Te adoro con locura"
+        mensajeDesbloqueado: "¡SORPRESA FINAL DESBLOQUEADA! La próxima vez que te vea tengo preparado un regalito para lo que se ha ajustado mi presupuesto, espero que te guste jiji. Pasa un día genial con tu familia y bueno, no sé si estaré ahí o no, pero sé que de cualquier otra forma te lo pasarás genial. Eres lo mejor que me ha pasado en mi vida. Te adoro con locura."
       }
     ];
 
+    // Estado de la aplicación guardado en el navegador
     const STORAGE_KEY_OPENED = 'adviento_pareja_abiertos_v1';
     const STORAGE_KEY_REDEEMED = 'adviento_pareja_canjeados_v1';
+    const STORAGE_KEY_AUTH = 'adviento_pareja_auth_v1';
+
+    const PASS_APP = '020825';
+    const PASS_DEV = '28320';
 
     let openedDays = JSON.parse(localStorage.getItem(STORAGE_KEY_OPENED) || '[]');
     let redeemedVouchers = JSON.parse(localStorage.getItem(STORAGE_KEY_REDEEMED) || '[]');
+    let previewMode = false;
+
+    // Referencias al DOM
+    const appLockScreenEl = document.getElementById('app-lock-screen');
+    const appLockFormEl = document.getElementById('app-lock-form');
+    const appLockInputEl = document.getElementById('app-lock-input');
+    const appLockErrorEl = document.getElementById('app-lock-error');
 
     const gridEl = document.getElementById('calendar-grid');
     const progressBarEl = document.getElementById('progress-bar');
     const progressTextEl = document.getElementById('progress-text');
+    const devModeBtnEl = document.getElementById('dev-mode-btn');
+    const devStatusDotEl = document.getElementById('dev-status-dot');
+    const devModeLabelEl = document.getElementById('dev-mode-label');
+    const resetBtnEl = document.getElementById('reset-progress-btn');
+
+    const devModalEl = document.getElementById('dev-modal');
+    const closeDevModalBtn = document.getElementById('close-dev-modal-btn');
+    const devLockFormEl = document.getElementById('dev-lock-form');
+    const devLockInputEl = document.getElementById('dev-lock-input');
+    const devLockErrorEl = document.getElementById('dev-lock-error');
+
     const toastEl = document.getElementById('toast');
     const toastMsgEl = document.getElementById('toast-message');
 
+    // Referencias del Contador en Tiempo Real
     const countdownLabelEl = document.getElementById('countdown-label');
     const countdownBoxesEl = document.getElementById('countdown-boxes');
     const countdownFinishedEl = document.getElementById('countdown-finished');
@@ -726,6 +898,8 @@
     }
 
     function isDayUnlocked(dayNumber) {
+      if (previewMode) return true;
+
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
@@ -773,6 +947,7 @@
       return icons[tipo] || icons.carta;
     }
 
+    // Dibuja la cuadrícula de los 24 días con estética limpia y táctil
     function renderCalendar() {
       gridEl.innerHTML = '';
 
@@ -867,6 +1042,7 @@
       updateProgress();
     }
 
+    // Abre el modal y construye la experiencia interactiva de ese día
     function openDayModal(item) {
       stopActivePreview();
 
@@ -929,6 +1105,7 @@
       document.body.style.overflow = '';
     }
 
+    // --- 1. CONTENIDO: FOTO CENTRADA Y ENTERA + HISTORIA (+ ENLACE OPCIONAL) ---
     function renderPhotoContent(item) {
       const prefixIcon = item.ocultarPin ? '' : '📍 ';
       const imageBlock = item.imagen
@@ -970,6 +1147,7 @@
       `;
     }
 
+    // --- 2. CONTENIDO: CANCIÓN DEDICADA ---
     function renderSongContent(item) {
       const photoBlock = item.imagen
         ? `
@@ -1108,6 +1286,7 @@
       startPlayback();
     }
 
+    // --- 3. CONTENIDO: VALE CANJEABLE ---
     function renderVoucherContent(item) {
       const isRedeemed = redeemedVouchers.includes(item.codigoVale);
 
@@ -1147,6 +1326,7 @@
       }
     }
 
+    // --- 4. CONTENIDO: CARTA / TEXTO LARGO (+ IMAGEN OPCIONAL) ---
     function renderLetterContent(item) {
       const imageBlock = item.imagen
         ? `
@@ -1174,6 +1354,7 @@
       `;
     }
 
+    // --- 5. CONTENIDO: LISTA NUMERADA ---
     function renderListContent(item) {
       const listHtml = item.items
         .map((text, idx) => `
@@ -1193,6 +1374,7 @@
       `;
     }
 
+    // --- 6. CONTENIDO: AUDIO / NOTA DE VOZ ---
     function renderAudioContent(item) {
       const lowerSrc = item.audioSrc.toLowerCase();
       const mimeType = lowerSrc.endsWith('.ogg')
@@ -1220,6 +1402,7 @@
       `;
     }
 
+    // --- 7. CONTENIDO: RASCA Y GANA ---
     function renderScratchContent(item) {
       const linkHtml = item.enlaceUrl
         ? `
@@ -1320,6 +1503,7 @@
       canvas.addEventListener('touchend', () => { isDrawing = false; });
     }
 
+    // --- 8. CONTENIDO: RULETA DE CITAS ---
     function renderRouletteContent(item) {
       const optionsHtml = item.opciones
         .map((op, i) => `
@@ -1376,6 +1560,7 @@
       });
     }
 
+    // --- 9. CONTENIDO: MINI-QUIZ SOBRE LA PAREJA ---
     function renderQuizContent(item) {
       let currentQ = 0;
       let score = 0;
@@ -1434,12 +1619,12 @@
 
             if (isCorrect) {
               score++;
-              feedbackEl.textContent = 'Esa eees good girl';
+              feedbackEl.textContent = '✅ ¡Correcto! Has acertado de lleno 💚';
               feedbackEl.className = 'p-3.5 rounded-2xl text-sm font-medium bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
             } else {
               btn.classList.remove('border-white/[0.09]', 'bg-white/[0.04]');
               btn.classList.add('border-rose-400/70', 'bg-rose-500/20', 'text-rose-100');
-              feedbackEl.textContent = 'Pero que dices melonaaa';
+              feedbackEl.textContent = '❌ ¡Ups! Esa no era, pero la correcta queda en verde 😉';
               feedbackEl.className = 'p-3.5 rounded-2xl text-sm font-medium bg-rose-500/15 border border-rose-400/35 text-rose-200';
             }
 
@@ -1477,6 +1662,7 @@
       renderQuestion();
     }
 
+    // --- 10. CONTENIDO: CANDADO CON PALABRA SECRETA ---
     function renderLockContent(item) {
       modalBody.innerHTML = `
         <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-royal-400/25 space-y-4">
@@ -1558,9 +1744,96 @@
       if (e.target === modalEl) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
-        closeModal();
+      if (e.key === 'Escape') {
+        if (!modalEl.classList.contains('hidden')) closeModal();
+        if (!devModalEl.classList.contains('hidden')) closeDevModal();
       }
+    });
+
+    // Bloqueo inicial de acceso a la app (Contraseña: 020825)
+    if (sessionStorage.getItem(STORAGE_KEY_AUTH) === 'true') {
+      appLockScreenEl.classList.add('hidden');
+    } else {
+      document.body.style.overflow = 'hidden';
+    }
+
+    appLockFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (appLockInputEl.value.trim() === PASS_APP) {
+        sessionStorage.setItem(STORAGE_KEY_AUTH, 'true');
+        appLockScreenEl.classList.add('hidden');
+        document.body.style.overflow = '';
+      } else {
+        appLockErrorEl.classList.remove('hidden');
+        appLockInputEl.classList.remove('animate-shake');
+        void appLockInputEl.offsetWidth;
+        appLockInputEl.classList.add('animate-shake', 'border-rose-400');
+        appLockInputEl.value = '';
+      }
+    });
+
+    // Modo Desarrollador protegido con contraseña (28320)
+    function setDevMode(enabled) {
+      previewMode = enabled;
+      if (enabled) {
+        devStatusDotEl.classList.remove('bg-emerald-400/40');
+        devStatusDotEl.classList.add('bg-royal-400', 'animate-pulse');
+        devModeLabelEl.textContent = 'Modo Desarrollador: ON';
+        resetBtnEl.classList.remove('hidden');
+      } else {
+        devStatusDotEl.classList.add('bg-emerald-400/40');
+        devStatusDotEl.classList.remove('bg-royal-400', 'animate-pulse');
+        devModeLabelEl.textContent = 'Modo Desarrollador';
+        resetBtnEl.classList.add('hidden');
+      }
+      renderCalendar();
+    }
+
+    function closeDevModal() {
+      devModalEl.classList.add('hidden');
+      devModalEl.classList.remove('flex');
+      devLockInputEl.value = '';
+      devLockErrorEl.classList.add('hidden');
+    }
+
+    devModeBtnEl.addEventListener('click', () => {
+      if (previewMode) {
+        setDevMode(false);
+        showToast('Modo Desarrollador desactivado');
+        return;
+      }
+      devModalEl.classList.remove('hidden');
+      devModalEl.classList.add('flex');
+      setTimeout(() => devLockInputEl.focus(), 50);
+    });
+
+    closeDevModalBtn.addEventListener('click', closeDevModal);
+    devModalEl.addEventListener('click', (e) => {
+      if (e.target === devModalEl) closeDevModal();
+    });
+
+    devLockFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (devLockInputEl.value.trim() === PASS_DEV) {
+        closeDevModal();
+        setDevMode(true);
+        showToast('Modo Desarrollador activado: todos los días desbloqueados');
+      } else {
+        devLockErrorEl.classList.remove('hidden');
+        devLockInputEl.classList.remove('animate-shake');
+        void devLockInputEl.offsetWidth;
+        devLockInputEl.classList.add('animate-shake', 'border-rose-400');
+        devLockInputEl.value = '';
+      }
+    });
+
+    resetBtnEl.addEventListener('click', () => {
+      openedDays = [];
+      redeemedVouchers = [];
+      localStorage.removeItem(STORAGE_KEY_OPENED);
+      localStorage.removeItem(STORAGE_KEY_REDEEMED);
+      renderCalendar();
+      showToast('Progreso reiniciado a cero');
     });
 
     initSparkles();
