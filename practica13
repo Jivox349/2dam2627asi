@@ -91,7 +91,7 @@
           <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
             <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Capturas integradas</div>
             <div class="mt-2 text-2xl font-bold text-white">24 PNG</div>
-            <div class="mt-1 text-xs text-zinc-400">img/0.png – img/23.png</div>
+            <div class="mt-1 text-xs text-zinc-400">/img13/0.png – /img13/23.png</div>
           </div>
           <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
             <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Asistentes comparados</div>
@@ -110,7 +110,7 @@
           <p class="mt-1 text-sm text-zinc-400">Explora cada iteración junto con sus capturas reales. Haz clic en cualquier imagen para abrirla a pantalla completa.</p>
         </div>
         <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-400">
-          Descomprime <span class="font-mono text-zinc-200">img.zip</span> en la carpeta <span class="font-mono text-zinc-200">img/</span> junto a <span class="font-mono text-zinc-200">index.html</span>.
+          Las imágenes se cargan desde <span class="font-mono text-zinc-200">/img13/</span> (de <span class="font-mono text-zinc-200">0.png</span> a <span class="font-mono text-zinc-200">23.png</span>).
         </div>
       </div>
 
@@ -164,7 +164,7 @@
           <!-- Galería Prompt débil (0-3) -->
           <div class="pt-2">
             <div class="mb-3 flex items-center justify-between">
-              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/0.png – img/3.png)</h4>
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (/img13/0.png – /img13/3.png)</h4>
               <span class="text-xs text-zinc-500">4 imágenes</span>
             </div>
             <div id="gallery-weak" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
@@ -199,7 +199,7 @@
           <!-- Galería Prompt estructurado (4-8) -->
           <div class="pt-2">
             <div class="mb-3 flex items-center justify-between">
-              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/4.png – img/8.png)</h4>
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (/img13/4.png – /img13/8.png)</h4>
               <span class="text-xs text-zinc-500">5 imágenes</span>
             </div>
             <div id="gallery-structured" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -277,7 +277,7 @@ Requisitos de estructura, tono y formato:
           <!-- Galería Meta-prompt (9-17) -->
           <div class="pt-2">
             <div class="mb-3 flex items-center justify-between">
-              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/9.png – img/17.png)</h4>
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (/img13/9.png – /img13/17.png)</h4>
               <span class="text-xs text-zinc-500">9 imágenes</span>
             </div>
             <div id="gallery-meta" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -309,7 +309,7 @@ Requisitos de estructura, tono y formato:
           <!-- Galería Otro asistente (18-23) -->
           <div class="pt-2">
             <div class="mb-3 flex items-center justify-between">
-              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/18.png – img/23.png)</h4>
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (/img13/18.png – /img13/23.png)</h4>
               <span class="text-xs text-zinc-500">6 imágenes</span>
             </div>
             <div id="gallery-claude" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -473,7 +473,7 @@ Requisitos de estructura, tono y formato:
 
   <footer class="border-t border-zinc-800/80 bg-zinc-950 py-8 text-center text-xs text-zinc-500">
     <p>Práctica 13 · El laboratorio de prompts · Realizado por <span class="font-medium text-zinc-300">Mario Sánchez</span></p>
-    <p class="mt-2 text-zinc-600">Aviso: Para visualizar las 24 capturas, descomprime <span class="font-mono text-zinc-400">img.zip</span> dentro de una carpeta llamada <span class="font-mono text-zinc-400">img/</span> en la misma ubicación que este <span class="font-mono text-zinc-400">index.html</span>.</p>
+    <p class="mt-2 text-zinc-600">Aviso: Para visualizar las 24 capturas, asegúrate de que los archivos estén disponibles en la ruta <span class="font-mono text-zinc-400">/img13/</span>.</p>
   </footer>
 
   <!-- Lightbox a pantalla completa -->
@@ -517,7 +517,7 @@ Requisitos de estructura, tono y formato:
         if (!container) return;
 
         for (let i = group.start; i <= group.end; i++) {
-          const src = `img/${i}.png`;
+          const src = `/img13/${i}.png`;
           const caption = `Captura ${i} · ${group.label}`;
           const globalIndex = allImages.length;
           allImages.push({ src, caption });
@@ -531,7 +531,7 @@ Requisitos de estructura, tono y formato:
                 alt="${caption}"
                 loading="lazy"
                 class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
-                onerror="this.onerror=null; this.src='https://placehold.co/640x400/18181b/71717a?text=img/${i}.png+no+encontrada';"
+                onerror="this.onerror=null; this.src='https://placehold.co/640x400/18181b/71717a?text=/img13/${i}.png+no+encontrada';"
               />
             </div>
             <figcaption class="flex items-center justify-between border-t border-zinc-800/80 px-3 py-2 text-xs text-zinc-400">
