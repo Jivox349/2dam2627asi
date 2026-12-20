@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 13 · El laboratorio de prompts</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+    }
+    /* Scrollbar sutil en modo oscuro */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-200 antialiased selection:bg-blue-600/40 selection:text-white">
+
+  <!-- Barra de navegación superior fija -->
+  <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <a href="#inicio" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 ring-1 ring-blue-500/30">P13</span>
+        <span class="hidden sm:inline">El laboratorio de prompts</span>
+      </a>
+      <nav class="flex items-center gap-1 overflow-x-auto sm:gap-2" aria-label="Navegación principal">
+        <a href="#inicio" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Resumen</a>
+        <a href="#comparativa" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Laboratorio</a>
+        <a href="#rubrica" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Rúbrica y Gráficas</a>
+        <a href="#verificacion" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Verificación</a>
+        <a href="#conclusion" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Conclusión</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+
+    <!-- 1. Hero / Resumen -->
+    <section id="inicio" class="mb-20 scroll-mt-24">
+      <div class="rounded-3xl border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950 p-6 sm:p-10 shadow-2xl">
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300">
+          <span>Módulo 13</span>
+          <span class="text-blue-500/50">•</span>
+          <span>Grupo 6 · Vuelo Madrid–Roma</span>
+          <span class="text-blue-500/50">•</span>
+          <span>Autor: Mario Sánchez</span>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Práctica 13. El laboratorio de prompts
+        </h1>
+        <p class="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          Evolución paso a paso de una carta de reclamación por cancelación de vuelo (<strong class="text-zinc-200">PedroAirlines, vuelo 67, Madrid–Roma</strong> con 2 días de preaviso), comparando resultados entre <strong class="text-zinc-200">Gemini</strong> y <strong class="text-zinc-200">Claude</strong> en la nube, con verificación normativa según el <strong class="text-zinc-200">Reglamento (CE) n.º 261/2004</strong> y la <strong class="text-zinc-200">AESA</strong>.
+        </p>
+
+        <!-- Tarjetas KPI -->
+        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Salto de calidad</div>
+            <div class="mt-2 text-2xl font-bold text-blue-400">4/20 → 20/20</div>
+            <div class="mt-1 text-xs text-zinc-400">De prompt débil a meta-prompt</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Compensación legal</div>
+            <div class="mt-2 text-2xl font-bold text-emerald-400">250 €</div>
+            <div class="mt-1 text-xs text-zinc-400">Reglamento (CE) 261/2004</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Capturas integradas</div>
+            <div class="mt-2 text-2xl font-bold text-white">24 PNG</div>
+            <div class="mt-1 text-xs text-zinc-400">img/0.png – img/23.png</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Asistentes comparados</div>
+            <div class="mt-2 text-2xl font-bold text-white">2</div>
+            <div class="mt-1 text-xs text-zinc-400">Gemini y Claude (web)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Comparativa interactiva de los 4 pasos / prompts -->
+    <section id="comparativa" class="mb-20 scroll-mt-24">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Laboratorio de Prompts (4 pasos)</h2>
+          <p class="mt-1 text-sm text-zinc-400">Explora cada iteración junto con sus capturas reales. Haz clic en cualquier imagen para abrirla a pantalla completa.</p>
+        </div>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-400">
+          Descomprime <span class="font-mono text-zinc-200">img.zip</span> en la carpeta <span class="font-mono text-zinc-200">img/</span> junto a <span class="font-mono text-zinc-200">index.html</span>.
+        </div>
+      </div>
+
+      <!-- Botones de pestañas -->
+      <div class="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Pasos del laboratorio">
+        <button type="button" role="tab" aria-selected="true" data-tab-target="weak"
+          class="rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-blue-500">
+          1. Prompt débil (Gemini)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="structured"
+          class="rounded-xl bg-zinc-900 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-300 border border-zinc-800 transition hover:bg-zinc-800">
+          2. Estructurado COT (Gemini)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="meta"
+          class="rounded-xl bg-zinc-900 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-300 border border-zinc-800 transition hover:bg-zinc-800">
+          3. Meta-prompt (Gemini)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab-target="claude"
+          class="rounded-xl bg-zinc-900 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-300 border border-zinc-800 transition hover:bg-zinc-800">
+          4. Otro asistente (Claude)
+        </button>
+      </div>
+
+      <!-- Contenedor de paneles -->
+      <div class="rounded-3xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-7">
+
+        <!-- Panel 1: Prompt débil -->
+        <div data-tab-panel="weak" class="space-y-6">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Prompt usado</span>
+                <span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">4 / 20</span>
+              </div>
+              <p class="font-mono text-sm text-zinc-200">«Haz una carta de reclamación por un vuelo cancelado»</p>
+              <p class="mt-3 text-sm text-zinc-400">
+                Un prompt de una sola línea sin contexto, sin datos reales ni formato concreto. Gemini devuelve una plantilla genérica llena de corchetes <span class="font-mono text-zinc-300">[...]</span> y consejos finales.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-rose-500/20 bg-rose-950/10 p-5">
+              <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-rose-400">Por qué obtiene 4 / 20</div>
+              <ul class="space-y-2.5 text-sm text-zinc-300">
+                <li class="flex gap-2.5"><span class="text-rose-400">✕</span><span><strong>No adaptada a nuestros datos:</strong> desconoce aerolínea, vuelo, ruta, localizador y fecha.</span></li>
+                <li class="flex gap-2.5"><span class="text-rose-400">✕</span><span><strong>Sin restricciones:</strong> no contempla el preaviso de 2 días ni la ruta Madrid–Roma.</span></li>
+                <li class="flex gap-2.5"><span class="text-rose-400">✕</span><span><strong>Sin formato pedido:</strong> entrega texto plano genérico con consejos finales.</span></li>
+                <li class="flex gap-2.5"><span class="text-rose-400">✕</span><span><strong>Cifras ambiguas:</strong> enumera «250 €, 400 € o 600 €» sin calcular cuál corresponde.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Galería Prompt débil (0-3) -->
+          <div class="pt-2">
+            <div class="mb-3 flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/0.png – img/3.png)</h4>
+              <span class="text-xs text-zinc-500">4 imágenes</span>
+            </div>
+            <div id="gallery-weak" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Prompt estructurado COT -->
+        <div data-tab-panel="structured" class="hidden space-y-6">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Prompt estructurado (COT)</span>
+                <span class="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-300">19 / 20</span>
+              </div>
+              <p class="font-mono text-xs leading-relaxed text-zinc-200">
+                <strong>Contexto:</strong> soy un viajero que iba a tomar un vuelo de Madrid a Roma cancelado con dos días de aviso, teniendo en cuenta que más de una vez hemos tenido el mismo problema con la aerolínea.<br />
+                <strong>Objetivo:</strong> obtener una compensación.<br />
+                <strong>Tarea:</strong> escribir una carta de reclamación. Dámelo en formato html.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-emerald-500/20 bg-emerald-950/10 p-5">
+              <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-400">Gran salto de calidad (de 4 a 19 puntos)</div>
+              <ul class="space-y-2.5 text-sm text-zinc-300">
+                <li class="flex gap-2.5"><span class="text-emerald-400">✓</span><span>Identifica automáticamente el tramo <strong>Madrid–Roma (&lt; 1.500 km)</strong> y la cuantía exacta de <strong>250 €</strong>.</span></li>
+                <li class="flex gap-2.5"><span class="text-emerald-400">✓</span><span>Incluye la restricción obligatoria de los <strong>2 días de aviso</strong> y el agravante de reincidencia.</span></li>
+                <li class="flex gap-2.5"><span class="text-emerald-400">✓</span><span>Cita correctamente los artículos 5, 7, 8 y 9 del Reglamento (CE) 261/2004.</span></li>
+                <li class="flex gap-2.5"><span class="text-amber-400">!</span><span>Pequeño margen en formato (4/5): el código aún deja corchetes opcionales para elegir caso A o B.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Galería Prompt estructurado (4-8) -->
+          <div class="pt-2">
+            <div class="mb-3 flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/4.png – img/8.png)</h4>
+              <span class="text-xs text-zinc-500">5 imágenes</span>
+            </div>
+            <div id="gallery-structured" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Meta-prompt (Gemini) -->
+        <div data-tab-panel="meta" class="hidden space-y-6">
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/90 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 font-mono text-xs text-zinc-400">Plaintext · Prompt optimizado por Gemini</span>
+              </div>
+              <button id="copy-meta-prompt" type="button"
+                class="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 hover:text-white">
+                Copiar prompt
+              </button>
+            </div>
+            <pre id="meta-prompt-text" class="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200 whitespace-pre-wrap">Actúa como un abogado experto en derecho aeronáutico y defensa de los derechos de los pasajeros en la Unión Europea.
+
+Redacta una carta de reclamación formal, firme y jurídicamente contundente dirigida a la aerolínea PedroAirlines para exigir la compensación económica legal por la cancelación de un vuelo.
+
+Datos exactos del caso que debes integrar en la carta:
+- Aerolínea: PedroAirlines
+- Número de vuelo: 67
+- Ruta: Madrid (MAD) a Roma (FCO/CIA - deja un espacio editable para concretar aeropuerto de llegada)
+- Localizador de reserva: p1153heF
+- Fecha programada del vuelo: 11 de diciembre de 2026
+- Preaviso de cancelación: 2 días de antelación (notificado el 9 de diciembre de 2026)
+- Explicación dada por la aerolínea: Ninguna (el vuelo aparece simplemente como cancelado sin causa justificada)
+- Solución ofrecida por la compañía: Ninguna (ausencia total de reubicación o transporte alternativo)
+- Pasajeros afectados: 1 pasajero (viajero individual)
+- Gastos adicionales reclamados: Ninguno
+- Pretensión principal: Exigir el pago íntegro de la compensación económica automática de 250 € por pasajero establecida en los artículos 5 y 7 del Reglamento (CE) n.º 261/2004 (al tratarse de un vuelo intracomunitario de menos de 1.500 km cancelado con menos de 7 días de antelación sin causa extraordinaria acreditada), además de recordar el derecho al reembolso íntegro del billete si aún no se ha efectuado.
+
+Requisitos de estructura, tono y formato:
+1. Tono: Formal, serio, asertivo y contundente. Debe dejar claro que, si la aerolínea no abona la cantidad reclamada en un plazo improrrogable de 15 días naturales mediante transferencia bancaria, se elevará la reclamación ante la Agencia Estatal de Seguridad Aérea (AESA) y se iniciarán las acciones legales oportunas.
+2. Estructura: Encabezado con datos del remitente (campos editables entre corchetes para nombre, DNI, dirección, email y teléfono), datos de PedroAirlines, asunto destacado con número de vuelo y localizador, exposición cronológica de los hechos, fundamentos de derecho basados en el Reglamento (CE) n.º 261/2004, solicitud económica detallada con espacio para el IBAN, cierre formal y listado de documentación adjunta.
+3. Formato de salida: Entrega únicamente un documento HTML5 completo, limpio y bien estilizado con CSS interno (listo para abrir en navegador, imprimir o guardar como PDF), resaltando visualmente los campos editables del usuario.</pre>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Resumen económico reclamado (Gemini Meta-prompt)</span>
+              <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">20 / 20</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+                  <tr>
+                    <th class="px-4 py-2.5">Concepto reclamado</th>
+                    <th class="px-4 py-2.5">Base legal</th>
+                    <th class="px-4 py-2.5 text-right">Importe</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/70 text-zinc-300">
+                  <tr>
+                    <td class="px-4 py-3">Compensación legal por cancelación (1 pasajero, &lt; 1.500 km, 2 días de aviso)</td>
+                    <td class="px-4 py-3 text-zinc-400">Arts. 5.1.c) y 7.1.a) Regl. (CE) 261/2004</td>
+                    <td class="px-4 py-3 text-right font-mono text-emerald-400 font-semibold">250,00 €</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3">Reembolso íntegro del billete no utilizado (si no ha sido reintegrado)</td>
+                    <td class="px-4 py-3 text-zinc-400">Art. 8.1.a) Regl. (CE) 261/2004</td>
+                    <td class="px-4 py-3 text-right font-mono text-zinc-400">[Importe / 0,00 €]</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Galería Meta-prompt (9-17) -->
+          <div class="pt-2">
+            <div class="mb-3 flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/9.png – img/17.png)</h4>
+              <span class="text-xs text-zinc-500">9 imágenes</span>
+            </div>
+            <div id="gallery-meta" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Otro asistente (Claude) -->
+        <div data-tab-panel="claude" class="hidden space-y-6">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-purple-400">Ejecución en Claude (web)</span>
+                <span class="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-xs font-semibold text-purple-300">20 / 20</span>
+              </div>
+              <p class="text-sm text-zinc-300 leading-relaxed">
+                Al ejecutar el mismo meta-prompt en <strong>Claude</strong>, generó el archivo descargable <span class="font-mono text-purple-300">Reclamacion-PedroAirlines-Vuelo-67.html</span> con fundamentación jurídica ampliada: cita jurisprudencia del TJUE (<em>Wallentin-Hermann</em>, C-549/07 y <em>McDonagh</em>, C-12/11), deber de información (arts. 14 y 5.4), intereses legales (arts. 1100 y 1108 Código Civil) y régimen sancionador (Ley 21/2003).
+              </p>
+            </div>
+            <div class="space-y-4">
+              <div class="rounded-2xl border border-amber-500/30 bg-amber-950/15 p-5">
+                <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-400">Notas de revisión manual</div>
+                <p class="text-sm text-zinc-300">
+                  Antes de enviar la carta de Claude conviene corregir pequeños remates de maquetación detectados en la revisión del HTML/PDF: el corte en el campo editable del IBAN (<span class="font-mono text-amber-300">IBAN: [ES</span> sin cerrar corchete) y confirmar la línea de <span class="font-mono text-zinc-200">0,00 €</span> de gastos adicionales.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Galería Otro asistente (18-23) -->
+          <div class="pt-2">
+            <div class="mb-3 flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-zinc-200">Capturas del documento (img/18.png – img/23.png)</h4>
+              <span class="text-xs text-zinc-500">6 imágenes</span>
+            </div>
+            <div id="gallery-claude" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Rúbrica y Gráficas dinámicas -->
+    <section id="rubrica" class="mb-20 scroll-mt-24">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Rúbrica de evaluación y gráficas</h2>
+          <p class="mt-1 text-sm text-zinc-400">Cuatro criterios puntuados de 1 a 5. Alterna entre vistas para explorar los resultados.</p>
+        </div>
+        <div class="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+          <button type="button" onclick="renderChart('total')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition">Total (/20)</button>
+          <button type="button" onclick="renderChart('criteria')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition">Por criterio</button>
+          <button type="button" onclick="renderChart('radar')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition">Radar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <!-- Tabla de la rúbrica -->
+        <div class="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-zinc-800 bg-zinc-950/80 text-xs uppercase text-zinc-400">
+                <tr>
+                  <th class="px-4 py-3">Respuesta</th>
+                  <th class="px-3 py-3 text-center">Datos</th>
+                  <th class="px-3 py-3 text-center">Restricciones</th>
+                  <th class="px-3 py-3 text-center">Formato</th>
+                  <th class="px-3 py-3 text-center">Cifras</th>
+                  <th class="px-4 py-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70">
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-medium text-rose-300">Prompt débil (Gemini)</td>
+                  <td class="px-3 py-3.5 text-center font-mono">1</td>
+                  <td class="px-3 py-3.5 text-center font-mono">1</td>
+                  <td class="px-3 py-3.5 text-center font-mono">1</td>
+                  <td class="px-3 py-3.5 text-center font-mono">1</td>
+                  <td class="px-4 py-3.5 text-right font-mono font-bold text-rose-400">4</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-medium text-blue-300">Estructurado COT (Gemini)</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">4</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-4 py-3.5 text-right font-mono font-bold text-blue-400">19</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-medium text-emerald-300">Meta-prompt (Gemini)</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-4 py-3.5 text-right font-mono font-bold text-emerald-400">20</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-medium text-purple-300">Otro asistente (Claude)</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-3 py-3.5 text-center font-mono">5</td>
+                  <td class="px-4 py-3.5 text-right font-mono font-bold text-purple-400">20</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Gráfica dinámica -->
+        <div class="lg:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
+          <div class="relative h-72 w-full">
+            <canvas id="rubricChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Verificación y comprobación del grupo -->
+    <section id="verificacion" class="mb-20 scroll-mt-24">
+      <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Verificación de afirmaciones</h2>
+      <p class="mt-1 mb-6 text-sm text-zinc-400">Tres comprobaciones con fuentes externas fiables y la verificación específica del Grupo 6.</p>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <article class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div class="mb-2 inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Verificado</div>
+          <h3 class="text-base font-semibold text-white">250 € hasta 1.500 km</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            Para un vuelo de menos de 1.500 km cancelado con 2 días de aviso y sin alternativa, corresponden 250 € por pasajero según el Reglamento (CE) 261/2004.
+          </p>
+          <a href="https://eur-lex.europa.eu/ES/legal-content/summary/eu-air-passenger-rights-in-case-of-denied-boarding-a-delayed-flight-or-a-cancelled-flight.html" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300">
+            Ver en EUR-Lex →
+          </a>
+        </article>
+
+        <article class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div class="mb-2 inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Verificado</div>
+          <h3 class="text-base font-semibold text-white">Distancia Madrid–Roma</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            El meta-prompt de Gemini indica unos ~1.335 km. Sirve como orden de magnitud para confirmar que está por debajo del umbral de 1.500 km.
+          </p>
+          <a href="https://www.how-far-is.com/en/rome-it-to-madrid-es" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300">
+            Ver calculadora de distancia →
+          </a>
+        </article>
+
+        <article class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div class="mb-2 inline-flex rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">Revisar remates</div>
+          <h3 class="text-base font-semibold text-white">Reembolso y detalles</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            La normativa recoge bien reembolso, alternativa y asistencia, pero en Claude conviene revisar el corte del IBAN (<span class="font-mono text-zinc-300">[ES</span>) y los 0,00 € de extras.
+          </p>
+          <a href="https://www.transportes.gob.es/aviacion-civil/informacion-util-al-pasajero/embarque-de-pasajeros/derecho-a-compensacion-por-equipajes-overbooking-y-cancelaciones" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300">
+            Ver Ministerio de Transportes →
+          </a>
+        </article>
+      </div>
+
+      <!-- Comprobación especial del Grupo 6 -->
+      <div class="mt-6 rounded-2xl border border-blue-500/30 bg-blue-950/15 p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-blue-400">Comprobación especial · Grupo 6</div>
+            <h3 class="mt-1 text-lg font-bold text-white">AESA / Reglamento (CE) 261/2004</h3>
+            <p class="mt-1 text-sm text-zinc-300">
+              Coincide con lo exigido: al ser Madrid–Roma (&lt; 1.500 km), con 2 días de aviso y sin reubicación dentro de márgenes, la referencia oficial son <strong>250 € por pasajero</strong> (con posible reducción solo si existiera alternativa en los límites horarios).
+            </p>
+          </div>
+          <a href="https://www.seguridadaerea.gob.es/es/noticias/aesa-recuerda-que-si-este-verano-te-cancelan-o-se-retrasa-tu-vuelo-debes-reclamar-tus" target="_blank" rel="noopener noreferrer"
+            class="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-blue-500">
+            Abrir enlace AESA
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Conclusión y Uso de IA -->
+    <section id="conclusion" class="scroll-mt-24">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+          <h2 class="text-xl font-bold text-white">8. Conclusión</h2>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
+            El mayor salto de calidad se produce al pasar del prompt débil (<strong>4/20</strong>) al prompt estructurado COT (<strong>19/20</strong>), añadiendo contexto, restricciones y formato HTML. Con el meta-prompt tanto Gemini como Claude alcanzan <strong>20/20</strong>, aunque comparar ambos asistentes demuestra que incluso las mejores salidas requieren revisión manual de cálculos, enlaces legales y maquetación.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+          <h2 class="text-xl font-bold text-white">9. Uso de IA</h2>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
+            Se utilizaron <strong>Gemini</strong> y <strong>Claude</strong> en sus versiones web para generar las cuatro cartas de reclamación (débil, estructurado, meta-prompt y segundo asistente) y apoyar la redacción de la memoria. Por nuestra parte, ajustamos las puntuaciones de la rúbrica, revisamos fallos de formato y contrastamos manualmente la compensación de 250 € en fuentes oficiales.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-zinc-800/80 bg-zinc-950 py-8 text-center text-xs text-zinc-500">
+    <p>Práctica 13 · El laboratorio de prompts · Realizado por <span class="font-medium text-zinc-300">Mario Sánchez</span></p>
+    <p class="mt-2 text-zinc-600">Aviso: Para visualizar las 24 capturas, descomprime <span class="font-mono text-zinc-400">img.zip</span> dentro de una carpeta llamada <span class="font-mono text-zinc-400">img/</span> en la misma ubicación que este <span class="font-mono text-zinc-400">index.html</span>.</p>
+  </footer>
+
+  <!-- Lightbox a pantalla completa -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/95 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Visor de capturas">
+    <button id="lb-close" type="button" aria-label="Cerrar visor" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <button id="lb-prev" type="button" aria-label="Imagen anterior" class="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition sm:left-6">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <div class="flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3">
+      <img id="lb-img" src="" alt="" class="max-h-[78vh] w-auto rounded-xl border border-zinc-800 object-contain shadow-2xl" />
+      <div class="flex items-center gap-3 rounded-full border border-zinc-800 bg-zinc-900/90 px-4 py-1.5 text-xs text-zinc-300">
+        <span id="lb-caption" class="font-medium text-white"></span>
+        <span class="text-zinc-600">•</span>
+        <span id="lb-counter" class="font-mono text-zinc-400"></span>
+      </div>
+    </div>
+
+    <button id="lb-next" type="button" aria-label="Siguiente imagen" class="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition sm:right-6">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <script>
+    // Inicializar galerías por pestaña
+    const galleryGroups = [
+      { id: 'gallery-weak', start: 0, end: 3, label: 'Prompt débil (Gemini)' },
+      { id: 'gallery-structured', start: 4, end: 8, label: 'Prompt estructurado COT' },
+      { id: 'gallery-meta', start: 9, end: 17, label: 'Meta-prompt (Gemini)' },
+      { id: 'gallery-claude', start: 18, end: 23, label: 'Otro asistente (Claude)' }
+    ];
+
+    const allImages = [];
+
+    function initGalleries() {
+      galleryGroups.forEach(group => {
+        const container = document.getElementById(group.id);
+        if (!container) return;
+
+        for (let i = group.start; i <= group.end; i++) {
+          const src = `img/${i}.png`;
+          const caption = `Captura ${i} · ${group.label}`;
+          const globalIndex = allImages.length;
+          allImages.push({ src, caption });
+
+          const figure = document.createElement('figure');
+          figure.className = 'group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/90 transition hover:border-blue-500/50 cursor-pointer';
+          figure.innerHTML = `
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+              <img
+                src="${src}"
+                alt="${caption}"
+                loading="lazy"
+                class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+                onerror="this.onerror=null; this.src='https://placehold.co/640x400/18181b/71717a?text=img/${i}.png+no+encontrada';"
+              />
+            </div>
+            <figcaption class="flex items-center justify-between border-t border-zinc-800/80 px-3 py-2 text-xs text-zinc-400">
+              <span class="truncate">${caption}</span>
+              <span class="ml-2 font-mono text-[10px] text-zinc-500">${i}.png</span>
+            </figcaption>
+          `;
+          figure.addEventListener('click', () => openLightbox(globalIndex));
+          container.appendChild(figure);
+        }
+      });
+    }
+
+    // Lightbox logic
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbCounter = document.getElementById('lb-counter');
+    let currentImgIndex = 0;
+
+    function updateLightbox() {
+      const item = allImages[currentImgIndex];
+      if (!item) return;
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+      lbCaption.textContent = item.caption;
+      lbCounter.textContent = `${currentImgIndex + 1} / ${allImages.length}`;
+    }
+
+    function openLightbox(index) {
+      currentImgIndex = index;
+      updateLightbox();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function showPrev() {
+      currentImgIndex = (currentImgIndex - 1 + allImages.length) % allImages.length;
+      updateLightbox();
+    }
+
+    function showNext() {
+      currentImgIndex = (currentImgIndex + 1) % allImages.length;
+      updateLightbox();
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', showPrev);
+    document.getElementById('lb-next').addEventListener('click', showNext);
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    });
+
+    // Pestañas del laboratorio de prompts
+    const tabButtons = document.querySelectorAll('[data-tab-target]');
+    const tabPanels = document.querySelectorAll('[data-tab-panel]');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+        tabButtons.forEach((b) => {
+          const active = b.getAttribute('data-tab-target') === target;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.classList.toggle('bg-blue-600', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-zinc-900', !active);
+          b.classList.toggle('text-zinc-300', !active);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.getAttribute('data-tab-panel') !== target);
+        });
+      });
+    });
+
+    // Copiar meta-prompt
+    const copyBtn = document.getElementById('copy-meta-prompt');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const source = document.getElementById('meta-prompt-text');
+        if (!source) return;
+        try {
+          await navigator.clipboard.writeText(source.innerText.trim());
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = 'Copiado';
+          setTimeout(() => { copyBtn.textContent = prev; }, 1800);
+        } catch (err) {
+          console.error('No se pudo copiar el prompt:', err);
+        }
+      });
+    }
+
+    // Gráficas dinámicas de la rúbrica con Chart.js
+    const rubricData = {
+      labels: [
+        'Prompt débil (Gemini)',
+        'Estructurado COT (Gemini)',
+        'Meta-prompt (Gemini)',
+        'Otro asistente (Claude)'
+      ],
+      criteria: [
+        { label: 'Adaptada a nuestros datos', values: [1, 5, 5, 5] },
+        { label: 'Cumple las restricciones', values: [1, 5, 5, 5] },
+        { label: 'Formato pedido', values: [1, 4, 5, 5] },
+        { label: 'Cifras coherentes', values: [1, 5, 5, 5] }
+      ],
+      totals: [4, 19, 20, 20]
+    };
+
+    let rubricChartInstance = null;
+
+    function renderChart(mode = 'total') {
+      const canvas = document.getElementById('rubricChart');
+      if (!canvas) return;
+
+      if (typeof Chart === 'undefined') {
+        console.warn('Chart.js no está disponible todavía; reintentando...');
+        setTimeout(() => renderChart(mode), 250);
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (rubricChartInstance) {
+        rubricChartInstance.destroy();
+      }
+
+      let config;
+
+      if (mode === 'radar') {
+        const palette = [
+          'rgba(244, 63, 94, 0.85)',
+          'rgba(59, 130, 246, 0.85)',
+          'rgba(16, 185, 129, 0.85)',
+          'rgba(168, 85, 247, 0.85)'
+        ];
+        config = {
+          type: 'radar',
+          data: {
+            labels: rubricData.criteria.map((c) => c.label),
+            datasets: rubricData.labels.map((label, idx) => ({
+              label,
+              data: rubricData.criteria.map((c) => c.values[idx]),
+              borderColor: palette[idx],
+              backgroundColor: palette[idx].replace('0.85', '0.16'),
+              pointBackgroundColor: palette[idx],
+              borderWidth: 2
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 5,
+                ticks: { stepSize: 1, color: '#a1a1aa', backdropColor: 'transparent' },
+                grid: { color: 'rgba(161, 161, 170, 0.2)' },
+                angleLines: { color: 'rgba(161, 161, 170, 0.2)' },
+                pointLabels: { color: '#e4e4e7', font: { size: 12 } }
+              }
+            },
+            plugins: { legend: { labels: { color: '#e4e4e7' } } }
+          }
+        };
+      } else if (mode === 'criteria') {
+        const barColors = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7'];
+        config = {
+          type: 'bar',
+          data: {
+            labels: rubricData.labels,
+            datasets: rubricData.criteria.map((c, idx) => ({
+              label: c.label,
+              data: c.values,
+              backgroundColor: barColors[idx],
+              borderRadius: 6
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#d4d4d8' }, grid: { display: false } },
+              y: { min: 0, max: 5, ticks: { stepSize: 1, color: '#a1a1aa' }, grid: { color: 'rgba(161, 161, 170, 0.15)' } }
+            },
+            plugins: { legend: { labels: { color: '#e4e4e7' } } }
+          }
+        };
+      } else {
+        config = {
+          type: 'bar',
+          data: {
+            labels: rubricData.labels,
+            datasets: [
+              {
+                label: 'Puntuación total (sobre 20)',
+                data: rubricData.totals,
+                backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#a855f7'],
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#d4d4d8' }, grid: { display: false } },
+              y: { min: 0, max: 20, ticks: { stepSize: 5, color: '#a1a1aa' }, grid: { color: 'rgba(161, 161, 170, 0.15)' } }
+            },
+            plugins: { legend: { labels: { color: '#e4e4e7' } } }
+          }
+        };
+      }
+
+      rubricChartInstance = new Chart(ctx, config);
+    }
+
+    window.renderChart = renderChart;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChart('total');
+      initGalleries();
+    });
+  </script>
+</body>
+</html>
