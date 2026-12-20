@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 14 · IA en tu ordenador (LM Studio)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-200 antialiased selection:bg-blue-600/40 selection:text-white">
+
+  <!-- Barra de navegación superior fija -->
+  <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <a href="#inicio" class="flex items-center gap-2.5 text-sm font-bold tracking-tight text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 ring-1 ring-blue-500/30">P14</span>
+        <span class="hidden sm:inline">IA en tu ordenador</span>
+      </a>
+      <nav class="flex items-center gap-1 overflow-x-auto sm:gap-1.5" aria-label="Navegación principal">
+        <a href="#hardware" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Hardware</a>
+        <a href="#carga" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Carga</a>
+        <a href="#benchmark" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Benchmark</a>
+        <a href="#muestreo" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Muestreo</a>
+        <a href="#documento" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Documento</a>
+        <a href="#preset" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Preset</a>
+        <a href="#experimento" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Experimento</a>
+        <a href="#conclusion" class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition">Conclusión</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+
+    <!-- Hero / Resumen -->
+    <section id="inicio" class="mb-20 scroll-mt-24">
+      <div class="rounded-3xl border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950 p-6 sm:p-10 shadow-2xl">
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300">
+          <span>Módulo 14</span>
+          <span class="text-blue-500/50">•</span>
+          <span>Grupo 6 · Qwen3 4B vs Qwen3 8B (Q4_K_M)</span>
+          <span class="text-blue-500/50">•</span>
+          <span>Autor: Mario Sánchez</span>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Práctica 14. IA en tu ordenador: LM Studio y Ollama
+        </h1>
+        <p class="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          Medición real de rendimiento local en un <strong class="text-zinc-200">Mac mini (Apple M4, 16 GB unificados)</strong> con <strong class="text-zinc-200">LM Studio</strong>, comparando <strong class="text-blue-300">Qwen3 4B (Q4_K_M)</strong> frente a <strong class="text-amber-300">Qwen3 8B (Q4_K_M)</strong>, junto con pruebas de muestreo, lectura de documentos (<code class="font-mono text-zinc-300">reglamento-planetario.txt</code>), creación de preset y recorte a 50 tokens.
+        </p>
+
+        <!-- Tarjetas KPI -->
+        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Velocidad media</div>
+            <div class="mt-2 text-2xl font-bold text-blue-400">34,17 <span class="text-sm font-medium text-zinc-400">vs</span> 19,82</div>
+            <div class="mt-1 text-xs text-zinc-400">tok/s (4B es ~72 % más rápido)</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">1.er token (TTFT)</div>
+            <div class="mt-2 text-2xl font-bold text-emerald-400">0,26 s <span class="text-sm font-medium text-zinc-400">vs</span> 0,41 s</div>
+            <div class="mt-1 text-xs text-zinc-400">Media de 3 ejecuciones por pregunta</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Equipo de prueba</div>
+            <div class="mt-2 text-2xl font-bold text-white">Apple M4</div>
+            <div class="mt-1 text-xs text-zinc-400">16 GB RAM · 11,84 GB VRAM Metal</div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-zinc-400">Capturas integradas</div>
+            <div class="mt-2 text-2xl font-bold text-white">52 PNG</div>
+            <div class="mt-1 text-xs text-zinc-400">./img14/0.png – ./img14/51.png</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Hardware -->
+    <section id="hardware" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">1. Hardware del equipo</h2>
+        <p class="mt-1 text-sm text-zinc-400">Especificaciones detectadas por LM Studio (Ajustes → Hardware) e Información del Sistema de macOS.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3 text-sm">
+          <div class="flex justify-between border-b border-zinc-800/80 pb-2"><span class="text-zinc-400">Modelo</span><span class="font-medium text-white">Mac mini (Mac16,10)</span></div>
+          <div class="flex justify-between border-b border-zinc-800/80 pb-2"><span class="text-zinc-400">Chip</span><span class="font-medium text-blue-400">Apple M4 (ARM64)</span></div>
+          <div class="flex justify-between border-b border-zinc-800/80 pb-2"><span class="text-zinc-400">Núcleos CPU</span><span class="font-medium text-white">10 (4P + 6E)</span></div>
+          <div class="flex justify-between border-b border-zinc-800/80 pb-2"><span class="text-zinc-400">Memoria unificada</span><span class="font-medium text-emerald-400">16,00 GB</span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">VRAM disponible (Metal)</span><span class="font-medium text-emerald-400">11,84 GB</span></div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div id="gallery-hardware" class="grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Memoria estimada al cargar -->
+    <section id="carga" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">2. Memoria estimada al cargar</h2>
+        <p class="mt-1 text-sm text-zinc-400">Comparativa en formato GGUF (Q4_K_M) al cambiar <em>Context Length</em> de 4 096 a 32 768 tokens.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5 mb-6">
+        <div class="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-zinc-800 bg-zinc-950/80 text-xs uppercase text-zinc-400">
+                <tr>
+                  <th class="px-4 py-3">Modelo (Q4_K_M GGUF)</th>
+                  <th class="px-4 py-3 text-center">Peso archivo</th>
+                  <th class="px-4 py-3 text-center">4 096 tokens</th>
+                  <th class="px-4 py-3 text-center">32 768 tokens</th>
+                  <th class="px-4 py-3 text-right">Incremento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70">
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-semibold text-blue-300">Qwen3 4B</td>
+                  <td class="px-4 py-3.5 text-center font-mono text-zinc-400">2,50 GB</td>
+                  <td class="px-4 py-3.5 text-center font-mono">2,62 GB</td>
+                  <td class="px-4 py-3.5 text-center font-mono text-white">3,84 GB</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-emerald-400">+1,22 GB</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3.5 font-semibold text-amber-300">Qwen3 8B</td>
+                  <td class="px-4 py-3.5 text-center font-mono text-zinc-400">5,03 GB</td>
+                  <td class="px-4 py-3.5 text-center font-mono">5,21 GB</td>
+                  <td class="px-4 py-3.5 text-center font-mono text-white">7,15 GB</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-amber-400">+1,94 GB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="border-t border-zinc-800 bg-zinc-950/60 p-4 text-xs leading-relaxed text-zinc-400">
+            <strong class="text-zinc-200">¿Por qué cambia la memoria con el contexto?</strong> Al aumentar la ventana de contexto de 4 096 a 32 768 tokens (×8), LM Studio reserva más memoria para la <strong>caché KV</strong> (claves y valores de atención). En ambos modelos GGUF cabe la descarga completa en la GPU (11,84 GB Metal), aunque <strong>Qwen3 8B</strong> a 32 768 tokens ya consume el 60 % de la VRAM disponible.
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
+          <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">VRAM estimada (GB)</div>
+          <div class="relative h-56 w-full">
+            <canvas id="memoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="mb-3 text-sm font-semibold text-zinc-200">Capturas de descarga y carga (./img14/2.png – ./img14/7.png)</h3>
+      <div id="gallery-carga" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 3. Benchmark -->
+    <section id="benchmark" class="mb-20 scroll-mt-24">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">3. Benchmark: Qwen3 4B vs Qwen3 8B</h2>
+          <p class="mt-1 text-sm text-zinc-400">Temperatura 0 · Think desactivado · Media de 3 ejecuciones por cada una de las 5 preguntas.</p>
+        </div>
+        <div class="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+          <button type="button" onclick="renderBenchChart('speed')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition">Velocidad (tok/s)</button>
+          <button type="button" onclick="renderBenchChart('ttft')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition">1.er token (TTFT)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5 mb-8">
+        <!-- Tabla de medias -->
+        <div class="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-zinc-800 bg-zinc-950/80 text-xs uppercase text-zinc-400">
+                <tr>
+                  <th class="px-4 py-3">Pregunta</th>
+                  <th class="px-3 py-3 text-center text-blue-300">4B · TTFT</th>
+                  <th class="px-3 py-3 text-center text-blue-300">4B · tok/s</th>
+                  <th class="px-3 py-3 text-center text-amber-300">8B · TTFT</th>
+                  <th class="px-3 py-3 text-center text-amber-300">8B · tok/s</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70">
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3 font-medium text-white">1. Fotosíntesis</td>
+                  <td class="px-3 py-3 text-center font-mono">0,37 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">34,56</td>
+                  <td class="px-3 py-3 text-center font-mono">0,28 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">20,11</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3 font-medium text-white">2. Cinco consejos</td>
+                  <td class="px-3 py-3 text-center font-mono">0,29 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">34,08</td>
+                  <td class="px-3 py-3 text-center font-mono">0,54 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">19,47</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3 font-medium text-white">3. Traducción</td>
+                  <td class="px-3 py-3 text-center font-mono">0,12 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">33,90</td>
+                  <td class="px-3 py-3 text-center font-mono">0,22 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">19,85</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3 font-medium text-white">4. Tren</td>
+                  <td class="px-3 py-3 text-center font-mono">0,38 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">34,14</td>
+                  <td class="px-3 py-3 text-center font-mono">0,73 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">19,43</td>
+                </tr>
+                <tr class="hover:bg-zinc-800/30 transition">
+                  <td class="px-4 py-3 font-medium text-white">5. Poema</td>
+                  <td class="px-3 py-3 text-center font-mono">0,15 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">34,18</td>
+                  <td class="px-3 py-3 text-center font-mono">0,27 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">20,23</td>
+                </tr>
+                <tr class="bg-zinc-950/90 font-semibold">
+                  <td class="px-4 py-3 text-white">Media global</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-300">0,26 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-blue-400">34,17</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-300">0,41 s</td>
+                  <td class="px-3 py-3 text-center font-mono text-amber-400">19,82</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Gráfica dinámica Benchmark -->
+        <div class="lg:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
+          <div class="relative h-72 w-full">
+            <canvas id="benchChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestañas de capturas del benchmark -->
+      <div class="rounded-3xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-7">
+        <div class="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Capturas del benchmark">
+          <button type="button" role="tab" aria-selected="true" data-bench-tab="q4b"
+            class="rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-blue-500">
+            Qwen3 4B (8–22.png)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-bench-tab="q8b"
+            class="rounded-xl bg-zinc-900 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-300 border border-zinc-800 transition hover:bg-zinc-800">
+            Qwen3 8B (23–37.png)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-bench-tab="tabla"
+            class="rounded-xl bg-zinc-900 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-300 border border-zinc-800 transition hover:bg-zinc-800">
+            Tabla comparativa (38.png)
+          </button>
+        </div>
+
+        <div data-bench-panel="q4b" class="space-y-4">
+          <p class="text-xs text-zinc-400">15 capturas (3 ejecuciones por pregunta): P1 (8–10), P2 (11–13), P3 (14–16), P4 (17–19) y P5 (20–22).</p>
+          <div id="gallery-bench-4b" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+
+        <div data-bench-panel="q8b" class="hidden space-y-4">
+          <p class="text-xs text-zinc-400">15 capturas (3 ejecuciones por pregunta): P1 (23–25), P2 (26–28), P3 (29–31), P4 (32–34) y P5 (35–37).</p>
+          <div id="gallery-bench-8b" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+
+        <div data-bench-panel="tabla" class="hidden space-y-4">
+          <p class="text-xs text-zinc-400">Captura resumen de la tabla comparativa de modelos (./img14/38.png).</p>
+          <div id="gallery-bench-tabla" class="grid grid-cols-1 gap-4 max-w-3xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Muestreo -->
+    <section id="muestreo" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">4. Muestreo (Qwen3 4B)</h2>
+        <p class="mt-1 text-sm text-zinc-400">Prompt: «Escribe el principio de un cuento sobre una maleta sin dueño» con Think desactivado.</p>
+      </div>
+
+      <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-blue-400">Temperatura 0.2</div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-300">«En un rincón oscuro de un almacén abandonado…». Respuesta muy contenida, predecible y con giros clásicos.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Temperatura 1.0</div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-300">«En un rincón olvidado de un viejo albergue…». Punto intermedio: mantiene coherencia pero varía trama y vocabulario.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">Temperatura 1.6</div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-300">«En lo más oscuro de la ciudad…». Mayor dispersión creativa y riesgo de giros más forzados o ligeras erratas.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-purple-400">Temp 1.0 + Top K 1</div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-300">Elige siempre el token más probable: comportamiento determinista, produciendo el mismo inicio al repetir en limpio.</p>
+        </div>
+      </div>
+
+      <h3 class="mb-3 text-sm font-semibold text-zinc-200">Capturas de los cuatro cuentos (./img14/39.png – ./img14/44.png)</h3>
+      <div id="gallery-muestreo" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 5. Documento -->
+    <section id="documento" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">5. Documento: reglamento-planetario.txt</h2>
+        <p class="mt-1 text-sm text-zinc-400">Verificación de las 3 preguntas del Grupo 6 y 1 pregunta fuera del documento con Qwen3 4B.</p>
+      </div>
+
+      <div class="mb-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-zinc-800 bg-zinc-950/80 text-xs uppercase text-zinc-400">
+              <tr>
+                <th class="px-4 py-3">Pregunta</th>
+                <th class="px-4 py-3">Respuesta de Qwen3 4B</th>
+                <th class="px-4 py-3 text-center">Comprobación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/70">
+              <tr class="hover:bg-zinc-800/30 transition">
+                <td class="px-4 py-3 font-medium text-white">a) Ahorro de 6 personas (reducida vs general)</td>
+                <td class="px-4 py-3 text-zinc-300">6,40 € − 3,90 € = 2,50 € × 6 = <strong>15 € ahorrados</strong>.</td>
+                <td class="px-4 py-3 text-center"><span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Correcta (Art. 3)</span></td>
+              </tr>
+              <tr class="hover:bg-zinc-800/30 transition">
+                <td class="px-4 py-3 font-medium text-white">b) ¿Qué día de la semana está siempre cerrado?</td>
+                <td class="px-4 py-3 text-zinc-300">Permanece cerrado los <strong>lunes</strong>.</td>
+                <td class="px-4 py-3 text-center"><span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Correcta (Art. 1)</span></td>
+              </tr>
+              <tr class="hover:bg-zinc-800/30 transition">
+                <td class="px-4 py-3 font-medium text-white">c) ¿Cuál es la última sesión de un domingo?</td>
+                <td class="px-4 py-3 text-zinc-300"><strong>17:15 h</strong> («Noche de Valdemora» de 18:45 h es solo viernes y sábados).</td>
+                <td class="px-4 py-3 text-center"><span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Correcta (Art. 2)</span></td>
+              </tr>
+              <tr class="hover:bg-zinc-800/30 transition">
+                <td class="px-4 py-3 font-medium text-white">d) ¿Hay cafetería o consigna? (no está en el texto)</td>
+                <td class="px-4 py-3 text-zinc-300">No se menciona ninguna cafetería ni consigna en el reglamento.</td>
+                <td class="px-4 py-3 text-center"><span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Correcta (no alucina)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="mb-3 text-sm font-semibold text-zinc-200">Capturas del documento y respuestas (./img14/45.png – ./img14/47.png)</h3>
+      <div id="gallery-documento" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 6. Preset -->
+    <section id="preset" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">6. Preset personalizado: DAM-Asistente</h2>
+        <p class="mt-1 text-sm text-zinc-400">System Prompt configurado en LM Studio para un caso de uso real de 2.º de DAM.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+            <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-blue-400">System Prompt (47 tokens)</div>
+            <p class="font-mono text-xs leading-relaxed text-zinc-200">
+              «Eres un asistente técnico para un alumno de 2.º de DAM. Responde en español claro y directo, prioriza ejemplos prácticos y señala si falta algún dato antes de dar una solución.»
+            </p>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 text-sm text-zinc-400">
+            Al preguntar <em class="text-zinc-200">«¿Cómo se revisa un JOIN o un error de validación?»</em>, el modelo responde con pasos verificables y ejemplos SQL prácticos.
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <div id="gallery-preset" class="grid grid-cols-1 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Experimento -->
+    <section id="experimento" class="mb-20 scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">7. Experimento del Grupo 6: Límite a 50 tokens</h2>
+        <p class="mt-1 text-sm text-zinc-400">Activando <em>Limit Response Length = 50</em> y repitiendo las preguntas 1 (fotosíntesis) y 5 (poema).</p>
+      </div>
+
+      <div class="mb-6 rounded-2xl border border-amber-500/30 bg-amber-950/15 p-5 text-sm leading-relaxed text-zinc-300">
+        <strong class="text-amber-400">¿Qué ocurre con las respuestas?</strong> Tanto la explicación de la fotosíntesis (que en el benchmark ocupaba 89–100 tokens) como el poema de la lluvia se cortan en mitad de una frase al llegar al límite exacto de <strong>50 tokens</strong> (<code class="font-mono text-amber-300">Stop reason: Max Predicted Tokens Reached</code>). La velocidad de generación se mantiene intacta (~106 tok/s), demostrando que el parámetro solo trunca la salida sin afectar al rendimiento del motor.
+      </div>
+
+      <h3 class="mb-3 text-sm font-semibold text-zinc-200">Capturas del experimento (./img14/49.png – ./img14/51.png)</h3>
+      <div id="gallery-experimento" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- 8. Conclusión y 9. Uso de IA -->
+    <section id="conclusion" class="scroll-mt-24">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+          <h2 class="text-xl font-bold text-white">8. Conclusión</h2>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
+            En nuestro <strong>Mac mini M4 (16 GB)</strong>, <strong>Qwen3 4B (Q4_K_M)</strong> ofrece el mejor equilibrio para uso diario y consultas rápidas: promedia <strong>34,17 tok/s</strong>, <strong>0,26 s</strong> de primer token y un consumo de memoria muy contenido (<strong>2,62 GB</strong> a 4 096 tokens y <strong>3,84 GB</strong> a 32 768). <strong>Qwen3 8B (Q4_K_M)</strong> aporta mayor margen para redacciones cuidadas, pero reduce la velocidad a <strong>19,82 tok/s</strong> (~<strong>0,41 s</strong> TTFT) y ocupa bastante más memoria (<strong>5,21 GB</strong> y <strong>7,15 GB</strong>).
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+          <h2 class="text-xl font-bold text-white">9. Uso de IA</h2>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-300">
+            Utilizamos <strong>LM Studio</strong> en local para ejecutar los modelos y un asistente de IA en web como apoyo para ordenar el borrador del Grupo 6, calcular medias, generar gráficas comparativas y estructurar esta web. Por nuestra parte, realizamos las capturas reales, verificamos la memoria estimada y las métricas, contrastamos manualmente las respuestas del reglamento del planetario y comprobamos el muestreo y el recorte a 50 tokens.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-zinc-800/80 bg-zinc-950 py-8 text-center text-xs text-zinc-500">
+    <p>Práctica 14 · IA en tu ordenador: LM Studio y Ollama · Realizado por <span class="font-medium text-zinc-300">Mario Sánchez</span></p>
+    <p class="mt-2 text-zinc-600">Las 52 capturas se cargan con ruta relativa desde <span class="font-mono text-zinc-400">./img14/</span>.</p>
+  </footer>
+
+  <!-- Lightbox a pantalla completa -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/95 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Visor de capturas">
+    <button id="lb-close" type="button" aria-label="Cerrar visor" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <button id="lb-prev" type="button" aria-label="Imagen anterior" class="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition sm:left-6">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <div class="flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3">
+      <img id="lb-img" src="" alt="" class="max-h-[78vh] w-auto rounded-xl border border-zinc-800 object-contain shadow-2xl" />
+      <div class="flex items-center gap-3 rounded-full border border-zinc-800 bg-zinc-900/90 px-4 py-1.5 text-xs text-zinc-300">
+        <span id="lb-caption" class="font-medium text-white"></span>
+        <span class="text-zinc-600">•</span>
+        <span id="lb-counter" class="font-mono text-zinc-400"></span>
+      </div>
+    </div>
+
+    <button id="lb-next" type="button" aria-label="Siguiente imagen" class="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800 hover:text-white transition sm:right-6">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <script>
+    // Mapeo exacto de las 52 imágenes (./img14/0.png - ./img14/51.png)
+    const captionForIndex = (i) => {
+      if (i <= 1) return 'Hardware del equipo';
+      if (i <= 7) return 'Memoria estimada al cargar';
+      if (i <= 10) return 'Qwen3 4B · P1 Fotosíntesis';
+      if (i <= 13) return 'Qwen3 4B · P2 Cinco consejos';
+      if (i <= 16) return 'Qwen3 4B · P3 Traducción';
+      if (i <= 19) return 'Qwen3 4B · P4 Tren';
+      if (i <= 22) return 'Qwen3 4B · P5 Poema';
+      if (i <= 25) return 'Qwen3 8B · P1 Fotosíntesis';
+      if (i <= 28) return 'Qwen3 8B · P2 Cinco consejos';
+      if (i <= 31) return 'Qwen3 8B · P3 Traducción';
+      if (i <= 34) return 'Qwen3 8B · P4 Tren';
+      if (i <= 37) return 'Qwen3 8B · P5 Poema';
+      if (i === 38) return 'Tabla comparativa de modelos';
+      if (i === 39) return 'Muestreo · Temperatura 0.2';
+      if (i === 40) return 'Muestreo · Temperatura 1.0';
+      if (i === 41) return 'Muestreo · Temperatura 1.6';
+      if (i <= 44) return 'Muestreo · Temp 1.0 + Top K 1';
+      if (i <= 47) return 'Documento (reglamento-planetario.txt)';
+      if (i === 48) return 'Preset (DAM-Asistente)';
+      return 'Experimento · Límite 50 tokens';
+    };
+
+    const galleryGroups = [
+      { id: 'gallery-hardware', start: 0, end: 1 },
+      { id: 'gallery-carga', start: 2, end: 7 },
+      { id: 'gallery-bench-4b', start: 8, end: 22 },
+      { id: 'gallery-bench-8b', start: 23, end: 37 },
+      { id: 'gallery-bench-tabla', start: 38, end: 38 },
+      { id: 'gallery-muestreo', start: 39, end: 44 },
+      { id: 'gallery-documento', start: 45, end: 47 },
+      { id: 'gallery-preset', start: 48, end: 48 },
+      { id: 'gallery-experimento', start: 49, end: 51 }
+    ];
+
+    const allImages = [];
+
+    function initGalleries() {
+      galleryGroups.forEach(group => {
+        const container = document.getElementById(group.id);
+        if (!container) return;
+
+        for (let i = group.start; i <= group.end; i++) {
+          const src = `./img14/${i}.png`;
+          const caption = `${captionForIndex(i)} (${i}.png)`;
+          const globalIndex = allImages.length;
+          allImages.push({ src, caption });
+
+          const figure = document.createElement('figure');
+          figure.className = 'group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/90 transition hover:border-blue-500/50 cursor-pointer';
+          figure.innerHTML = `
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+              <img
+                src="${src}"
+                alt="${caption}"
+                loading="lazy"
+                class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+                onerror="this.onerror=null; this.src='https://placehold.co/640x400/18181b/71717a?text=./img14/${i}.png';"
+              />
+            </div>
+            <figcaption class="flex items-center justify-between border-t border-zinc-800/80 px-3 py-2 text-xs text-zinc-400">
+              <span class="truncate">${captionForIndex(i)}</span>
+              <span class="ml-2 font-mono text-[10px] text-zinc-500">${i}.png</span>
+            </figcaption>
+          `;
+          figure.addEventListener('click', () => openLightbox(globalIndex));
+          container.appendChild(figure);
+        }
+      });
+    }
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbCounter = document.getElementById('lb-counter');
+    let currentImgIndex = 0;
+
+    function updateLightbox() {
+      const item = allImages[currentImgIndex];
+      if (!item) return;
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+      lbCaption.textContent = item.caption;
+      lbCounter.textContent = `${currentImgIndex + 1} / ${allImages.length}`;
+    }
+
+    function openLightbox(index) {
+      currentImgIndex = index;
+      updateLightbox();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function showPrev() {
+      currentImgIndex = (currentImgIndex - 1 + allImages.length) % allImages.length;
+      updateLightbox();
+    }
+
+    function showNext() {
+      currentImgIndex = (currentImgIndex + 1) % allImages.length;
+      updateLightbox();
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', showPrev);
+    document.getElementById('lb-next').addEventListener('click', showNext);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    });
+
+    // Pestañas del benchmark
+    const benchTabBtns = document.querySelectorAll('[data-bench-tab]');
+    const benchPanels = document.querySelectorAll('[data-bench-panel]');
+    benchTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-bench-tab');
+        benchTabBtns.forEach((b) => {
+          const active = b.getAttribute('data-bench-tab') === target;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.classList.toggle('bg-blue-600', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-zinc-900', !active);
+          b.classList.toggle('text-zinc-300', !active);
+        });
+        benchPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.getAttribute('data-bench-panel') !== target);
+        });
+      });
+    });
+
+    // Gráficas Chart.js
+    let benchChartInstance = null;
+    let memoryChartInstance = null;
+
+    function renderMemoryChart() {
+      const canvas = document.getElementById('memoryChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (memoryChartInstance) memoryChartInstance.destroy();
+      memoryChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['4 096 tokens', '32 768 tokens'],
+          datasets: [
+            { label: 'Qwen3 4B', data: [2.62, 3.84], backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: 'Qwen3 8B', data: [5.21, 7.15], backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#d4d4d8' }, grid: { display: false } },
+            y: { min: 0, max: 12, ticks: { color: '#a1a1aa' }, grid: { color: 'rgba(161,161,170,0.15)' } }
+          },
+          plugins: { legend: { labels: { color: '#e4e4e7' } } }
+        }
+      });
+    }
+
+    function renderBenchChart(mode = 'speed') {
+      const canvas = document.getElementById('benchChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (benchChartInstance) benchChartInstance.destroy();
+
+      const isSpeed = mode === 'speed';
+      benchChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['P1', 'P2', 'P3', 'P4', 'P5'],
+          datasets: [
+            {
+              label: isSpeed ? 'Qwen3 4B (tok/s)' : 'Qwen3 4B (TTFT s)',
+              data: isSpeed ? [34.56, 34.08, 33.90, 34.14, 34.18] : [0.37, 0.29, 0.12, 0.38, 0.15],
+              backgroundColor: '#3b82f6',
+              borderRadius: 6
+            },
+            {
+              label: isSpeed ? 'Qwen3 8B (tok/s)' : 'Qwen3 8B (TTFT s)',
+              data: isSpeed ? [20.11, 19.47, 19.85, 19.43, 20.23] : [0.28, 0.54, 0.22, 0.73, 0.27],
+              backgroundColor: '#f59e0b',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#d4d4d8' }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              max: isSpeed ? 40 : 0.85,
+              ticks: { color: '#a1a1aa' },
+              grid: { color: 'rgba(161,161,170,0.15)' }
+            }
+          },
+          plugins: { legend: { labels: { color: '#e4e4e7' } } }
+        }
+      });
+    }
+
+    window.renderBenchChart = renderBenchChart;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initGalleries();
+      renderMemoryChart();
+      renderBenchChart('speed');
+    });
+  </script>
+</body>
+</html>
